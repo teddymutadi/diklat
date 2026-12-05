@@ -9,7 +9,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <style>
-:root{--em:#10b981;--emd:#047857;--or:#f97316;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--hg:linear-gradient(135deg,#047857,#10b981,#f59e0b,#f97316);--ts:44px;--ss:16px}
+:root{--em:#10b981;--emd:#047857;--or:#f97316;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--hg:linear-gradient(135deg,#047857,#10b981,#f59e0b,#f97316);--ts:44px;--ss:16px;--wimg:600px}
 *{box-sizing:border-box}
 html,body{margin:0;font-family:'Poppins',system-ui,sans-serif;color:var(--ink);background:#fff}
 .hidden{display:none!important}
@@ -27,7 +27,7 @@ html,body{margin:0;font-family:'Poppins',system-ui,sans-serif;color:var(--ink);b
 .wl-head .t2{margin:.8vh 0 0;font:500 clamp(.85rem,1.5vw,1.2rem)/1.3 'Poppins',sans-serif}
 .wl-head .t3{margin:.6vh 0 0;font-size:clamp(.75rem,1.1vw,.95rem)}
 .wl-body{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4vw;padding:1vh 4vw 2vh}
-.wl-body img{width:min(600px,56vh,44vw);height:min(600px,56vh,44vw);object-fit:contain;animation:float 4s ease-in-out infinite;filter:drop-shadow(0 18px 24px rgba(0,0,0,.25))}
+.wl-body img{width:min(var(--wimg),56vh,44vw);height:min(var(--wimg),56vh,44vw);object-fit:contain;animation:float 4s ease-in-out infinite;filter:drop-shadow(0 18px 24px rgba(0,0,0,.25))}
 @keyframes float{0%,100%{transform:translateY(-14px)}50%{transform:translateY(14px)}}
 .login{width:min(400px,90vw);background:rgba(255,255,255,.96);border-radius:20px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .login h2{margin:0 0 12px;font-size:1.15rem;color:var(--emd)}
@@ -104,6 +104,8 @@ main{max-width:1180px;margin:0 auto;padding:28px 4vw 60px;min-height:70vh}
 .idgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
 .chartWrap{position:relative;width:100%;max-width:980px;aspect-ratio:1/1;margin:0 auto}
 textarea{resize:vertical;min-height:140px}
+.ptinfo{margin-top:12px;padding:14px 16px;border-radius:14px;background:#ecfdf5;border-left:6px solid var(--em);font-size:.9rem;line-height:1.55}
+.ptinfo.o{background:#fff7ed;border-left-color:var(--or)}
 footer{background:var(--hg);background-size:300% 300%;animation:diag 16s ease-in-out infinite;color:#fff;text-align:center;padding:26px 16px;font-size:.9rem;line-height:1.7;white-space:pre-line}
 /* drawer & modal */
 #drawer{position:fixed;z-index:60;top:0;left:0;bottom:0;width:min(420px,94vw);background:#fff;box-shadow:10px 0 40px rgba(0,0,0,.25);transform:translateX(-105%);transition:.3s;overflow-y:auto;padding:20px}
@@ -174,12 +176,12 @@ summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--emd)}
 <section id="welcome">
   <div class="waves"></div><div class="waves w2"></div>
   <div class="wl-head">
-    <h1>EVALUASI DIRI KOMPETENSI KEPALA SEKOLAH/MADRASAH</h1>
-    <p class="t2">Evaluate Yourself, Transform Your Leadership, Shape the Future!</p>
-    <p class="t3">Dibuat dengan penuh cinta oleh: Dr. H. Mutadi, M. Ed.</p>
+    <h1 id="wTitle">EVALUASI DIRI KOMPETENSI KEPALA SEKOLAH/MADRASAH</h1>
+    <p class="t2" id="wTag">Evaluate Yourself, Transform Your Leadership, Shape the Future!</p>
+    <p class="t3" id="wBy">Dibuat dengan penuh cinta oleh: Dr. H. Mutadi, M. Ed.</p>
   </div>
   <div class="wl-body">
-    <img src="https://teddymutadi.github.io/diklat/logoedkks.png" alt="Logo EDKKS" width="600" height="600">
+    <img id="wImg" src="https://teddymutadi.github.io/diklat/logoedkks.png" alt="Logo EDKKS" width="600" height="600">
     <form class="login" id="loginForm" autocomplete="off">
       <h2>Masuk ke Aplikasi</h2>
       <div class="seg">
@@ -227,7 +229,15 @@ summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--emd)}
 <aside id="drawer">
   <h3>⚙️ Pengaturan Admin</h3>
   <p style="margin:0;color:var(--mut);font-size:.82rem">Perubahan disimpan ke Google Spreadsheet (sheet "pengaturan").</p>
-  <details open><summary>Setting Header</summary>
+  <details open><summary>Setting Welcome Page</summary>
+    <div class="fld"><label>Tulisan 1 (judul)</label><textarea id="sWT" style="min-height:60px"></textarea></div>
+    <div class="fld"><label>Tulisan 2</label><textarea id="sWG" style="min-height:60px"></textarea></div>
+    <div class="fld"><label>Tulisan 3</label><textarea id="sWB" style="min-height:60px"></textarea></div>
+    <div class="fld"><label>URL gambar welcome page</label><input id="sWI" type="url"></div>
+    <div class="fld"><label>Ukuran gambar: <span id="sWISV"></span> px</label><input id="sWIS" type="range" min="200" max="800" step="10"></div>
+    <div class="fld"><label>Font tulisan welcome page</label><select id="sWF"></select></div>
+  </details>
+  <details><summary>Setting Header</summary>
     <div class="fld"><label>Warna gradasi header (min. 2 warna)</label><div id="colorList"></div>
       <button class="btn ghost" type="button" id="addColor" style="padding:6px 12px">+ Tambah warna</button></div>
     <div class="fld"><label>URL gambar header</label><input id="sImg" type="url"></div>
@@ -246,6 +256,7 @@ summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--emd)}
     <div class="fld"><label>Teks footer (boleh lebih dari satu baris)</label><textarea id="sFoot" style="min-height:90px"></textarea></div>
   </details>
   <button class="btn block" id="btnSaveSet" type="button">💾 Simpan Pengaturan</button>
+  <button class="btn ghost block" id="btnReset" type="button" style="margin-top:8px">↺ Kembalikan ke pengaturan awal</button>
   <button class="btn ghost block" id="btnCloseDrawer" type="button" style="margin-top:8px">Tutup</button>
   <div class="msg" id="setMsg"></div>
 </aside>
@@ -270,19 +281,21 @@ summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--emd)}
    KONFIGURASI — ISI URL WEB APP GOOGLE APPS SCRIPT ANDA DI SINI
    (hasil Deploy > New deployment > Web app, berakhiran /exec)
    ===================================================================== */
-const API_URL = "https://script.google.com/macros/s/AKfycbwfvfV6_tfHJVuzhOm0M6JrdGt14ZDi3zk8car9BeKTfETlrDwmpk_ImsPDG9HTLXRF/exec";
+const API_URL = "";
 
 const DATA = [{"title": "1. Kompetensi Kepribadian", "indicators": [{"id": "1.1", "text": "Kematangan moral, emosi, dan spiritual dalam berprilaku sesuai dengan kode etik", "subs": [{"id": "1.1.1", "text": "Makna, tujuan, dan pandangan hidup kepemimpinan satuan pendidikan berdasarkan prinsip moral dan keyakinan terhadap Tuhan Yang Maha Esa dalam memimpin satuan pendidikan.", "levels": ["Memahami makna, tujuan, dan pandangan hidup kepemimpinan satuan pendidikan berdasarkan prinsip moral dan keyakinan terhadap Tuhan Yang Maha Esa dalam memimpin satuan pendidikan.", "Menerapkan makna, tujuan, dan pandangan hidup kepemimpinan satuan pendidikan berdasarkan prinsip moral dan keyakinan terhadap Tuhan Yang Maha Esa dalam memimpin satuan pendidikan", "Menganalisis faktor-faktor yang memengaruhi penerapan makna, tujuan, dan pandangan hidup kepemimpinan satuan pendidikan berdasarkan prinsip moral dan keyakinan terhadap Tuhan Yang Maha Esa dalam memimpin satuan pendidikan.", "Mengevaluasi penerapan makna, tujuan, dan pandangan hidup kepemimpinan satuan pendidikan berdasarkan prinsip moral dan keyakinan terhadap Tuhan Yang Maha Esa dalam memimpin satuan pendidikan", "Membimbing rekan sejawat dengan menggunakan agensi diri dalam penerapan makna, tujuan, dan pandangan hidup kepemimpinan satuan pendidikan berdasarkan prinsip moral dan keyakinan terhadap Tuhan Yang Maha Esa dalam memimpin satuan pendidikan"]}, {"id": "1.1.2", "text": "Pengelolaan emosi dalam menjalankan peran sebagai kepala sekolah.", "levels": ["Memahami strategi pengelolaan emosi dalam menjalankan peran sebagai kepala sekolah.", "Menerapkan pengelolaan emosi dalam menjalankan peran sebagai kepala sekolah.", "Menganalisis faktor-faktor yang memengaruhi pengelolaan emosi dalam menjalankan peran sebagai kepala sekolah.", "Mengevaluasi penerapan pengelolaan emosi dalam menjalankan peran sebagai kepala sekolah.", "Membimbing rekan sejawat dengan menggunakan agensi diri pada penerapan pengelolaan emosi dalam menjalankan peran sebagai kepala sekolah."]}, {"id": "1.1.3", "text": "Penerapan kode etik dalam menjalankan tugas dan peran sebagai kepala sekolah.", "levels": ["Memahami penerapan kode etik dalam menjalankan tugas dan peran sebagai kepala sekolah.", "Menerapkan kode etik dalam menjalankan tugas dan peran sebagai kepala sekolah.", "Menganalisis faktor-faktor yang memengaruhi penerapan kode etik dalam menjalankan tugas dan peran sebagai kepala sekolah.", "Mengevaluasi penerapan kode etik dalam menjalankan tugas dan peran sebagai kepala sekolah.", "Membimbing rekan sejawat dengan menggunakan agensi diri pada penerapan kode etik dalam menjalankan tugas dan peran sebagai kepala sekolah."]}]}, {"id": "1.2", "text": "Pengembangan diri melalui kebiasaan refleksi.", "subs": [{"id": "1.2.1", "text": "Refleksi dan perencanaan kebutuhan pengembangan diri untuk peningkatan kepemimpinan satuan pendidikan yang berpusat pada peserta didik.", "levels": ["Memahami konsep refleksi dan perencanaan kebutuhan pengembangan diri untuk peningkatan kepemimpinan satuan pendidikan yang berpusat pada peserta didik.", "Menerapkan refleksi dan perencanaan kebutuhan pengembangan diri untuk peningkatan kepemimpinan satuan pendidikan yang berpusat pada peserta didik.", "Menganalisis faktor-faktor yang memengaruhi penerapan refleksi dan perencanaan kebutuhan pengembangan diri untuk peningkatan kepemimpinan satuan pendidikan yang berpusat pada peserta didik.", "Mengevaluasi penerapan refleksi dan perencanaan kebutuhan pengembangan diri untuk peningkatan kepemimpinan satuan pendidikan yang berpusat pada peserta didik.", "Membimbing rekan sejawat dengan menggunakan agensi diri dalam penerapan refleksi dan perencanaan kebutuhan pengembangan diri untuk peningkatan kepemimpinan satuan pendidikan yang berpusat pada peserta didik."]}, {"id": "1.2.2", "text": "Cara adaptif melakukan pengembangan diri untuk meningkatkan kepemimpinan satuan pendidikan yang berpusat pada peserta didik.", "levels": ["Memahami cara adaptif melakukan pengembangan diri untuk meningkatkan kepemimpinan satuan pendidikan yang berpusat pada peserta didik.", "Menerapkan cara adaptif dalam melakukan pengembangan diri untuk meningkatkan kepemimpinan satuan pendidikan yang berpusat pada peserta didik.", "Menganalisis faktor-faktor yang memengaruhi penerapan cara adaptif dalam melakukan pengembangan diri untuk meningkatkan kepemimpinan satuan pendidikan yang berpusat pada peserta didik.", "Mengevaluasi penerapan cara adaptif dalam melakukan pengembangan diri untuk meningkatkan kepemimpinan satuan pendidikan yang berpusat pada peserta didik.", "Membimbing rekan sejawat dengan menggunakan agensi diri pada penerapan cara adaptif dalam melakukan pengembangan diri untuk meningkatkan kepemimpinan satuan pendidikan yang berpusat pada peserta didik."]}, {"id": "1.2.3", "text": "Penerapan hasil pengembangan diri yang berkelanjutan untuk perbaikan kualitas kepemimpinan satuan pendidikan.", "levels": ["Memahami cara penerapan hasil pengembangan diri yang berkelanjutan untuk perbaikan kualitas kepemimpinan satuan pendidikan.", "Menerapkan hasil pengembangan diri yang berkelanjutan untuk perbaikan kualitas kepemimpinan satuan pendidikan.", "Menganalisis faktor-faktor yang memengaruhi penerapan hasil pengembangan diri yang berkelanjutan untuk perbaikan kualitas kepemimpinan satuan pendidikan.", "Mengevaluasi penerapan hasil pengembangan diri yang berkelanjutan untuk perbaikan kualitas kepemimpinan satuan pendidikan.", "Membimbing rekan sejawat dengan menggunakan agensi diri dalam penerapan hasil pengembangan diri yang berkelanjutan untuk perbaikan kualitas kepemimpinan satuan pendidikan."]}]}, {"id": "1.3", "text": "Orientasi berpusat pada peserta didik", "subs": [{"id": "1.3.1", "text": "Empati terhadap peserta didik dalam pengambilan keputusan.", "levels": ["Memahami pentingnya empati terhadap peserta didik dalam pengambilan keputusan", "Menerapkan empati terhadap peserta didik dalam pengambilan keputusan.", "Menganalisis faktor-faktor yang memengaruhi penerapan empati terhadap peserta didik dalam pengambilan keputusan.", "Mengevaluasi penerapan empati terhadap peserta didik dalam pengambilan keputusan.", "Membimbing rekan sejawat dengan menggunakan agensi diri pada penerapan empati terhadap peserta didik dalam pengambilan keputusan."]}, {"id": "1.3.2", "text": "Respek terhadap hak peserta didik dalam menjalankan peran sebagai kepala sekolah", "levels": ["Memahami pentingnya respek terhadap hak peserta didik dalam menjalankan peran sebagai kepala sekolah.", "Menerapkan respek terhadap hak peserta didik dalam menjalankan peran sebagai kepala sekolah.", "Menganalisis faktor-faktor yang memengaruhi penerapan respek terhadap hak peserta didik dalam menjalankan peran sebagai kepala sekolah.", "Mengevaluasi penerapan respek terhadap hak peserta didik dalam menjalankan peran sebagai kepala sekolah.", "Membimbing rekan sejawat dengan menggunakan agensi diri pada penerapan respek terhadap hak peserta didik dalam menjalankan peran sebagai kepala sekolah."]}, {"id": "1.3.3", "text": "Kepedulian terhadap keselamatan dan keamanan peserta didik sebagai individu dan kelompok dalam menjalankan peran sebagai kepala sekolah.", "levels": ["Memahami pentingnya kepedulian terhadap keselamatan dan keamanan peserta didik sebagai individu dan kelompok dalam menjalankan peran sebagai kepala sekolah.", "Menerapkan kepedulian terhadap keselamatan dan keamanan peserta didik sebagai individu dan kelompok dalam menjalankan peran sebagai kepala sekolah.", "Menganalisis faktor-faktor yang memengaruhi penerapan kepedulian terhadap keselamatan dan keamanan peserta didik sebagai individu dan kelompok dalam menjalankan peran sebagai kepala sekolah.", "Mengevaluasi penerapan kepedulian terhadap keselamatan dan keamanan peserta didik sebagai individu dan kelompok dalam menjalankan peran sebagai kepala sekolah.", "Membimbing rekan sejawat dengan menggunakan agensi diri pada penerapan kepedulian terhadap keselamatan dan keamanan peserta didik sebagai individu dan kelompok dalam menjalankan peran sebagai kepala sekolah."]}]}]}, {"title": "2. Kompetensi Sosial", "indicators": [{"id": "2.1", "text": "Pemberdayaan warga satuan pendidikan untuk meningkatkan kualitas pembelajaran.", "subs": [{"id": "2.1.1", "text": "Pemberdayaan guru dan tenaga kependidikan untuk peningkatan kualitas pembelajaran di satuan pendidikan.", "levels": ["Memahami pentingnya pemberdayaan guru dan tenaga kependidikan untuk meningkatkan kualitas pembelajaran di satuan pendidikan.", "Menerapkan pemberdayaan guru dan tenaga kependidikan untuk meningkatkan kualitas pembelajaran di satuan pendidikan.", "Menganalisis faktor-faktor yang memengaruhi penerapan pemberdayaan guru dan tenaga kependidikan untuk peningkatan kualitas pembelajaran di satuan pendidikan.", "Mengevaluasi penerapan pemberdayaan guru dan tenaga kependidikan untuk peningkatan kualitas pembelajaran di satuan pendidikan.", "Membimbing rekan sejawat dengan menggunakan agensi diri dalam penerapan pemberdayaan guru dan tenaga kependidikan untuk peningkatan kualitas pembelajaran di satuan pendidikan."]}, {"id": "2.1.2", "text": "Pemberdayaan orang tua/wali untuk peningkatan kualitas pembelajaran di satuan pendidikan.", "levels": ["Memahami pentingnya pemberdayaan orang tua/wali untuk peningkatan kualitas pembelajaran di satuan pendidikan.", "Menerapkan pemberdayaan orang tua/wali untuk peningkatan kualitas pembelajaran di satuan pendidikan.", "Menganalisis faktor-faktor yang memengaruhi penerapan pemberdayaan orang tua/wali untuk peningkatan kualitas pembelajaran di satuan pendidikan.", "Mengevaluasi penerapan pemberdayaan orang tua/wali untuk peningkatan kualitas pembelajaran di satuan pendidikan.", "Membimbing rekan sejawat dengan menggunakan agensi diri dalam penerapan pemberdayaan orang tua/wali untuk peningkatan kualitas pembelajaran di satuan pendidikan."]}]}, {"id": "2.2", "text": "Kolaborasi untuk peningkatan kualitas satuan pendidikan.", "subs": [{"id": "2.2.1", "text": "Komunikasi efektif dengan warga satuan pendidikan yang mengarah pada peningkatan kualitas satuan pendidikan.", "levels": ["Memahami konsep komunikasi efektif dengan warga satuan pendidikan yang mengarah pada peningkatan kualitas satuan pendidikan.", "Menerapkan komunikasi efektif dengan warga satuan pendidikan yang mengarah pada peningkatan kualitas satuan pendidikan.", "Menganalisis faktor-faktor yang memengaruhi penerapan komunikasi efektif dengan warga satuan pendidikan yang mengarah pada peningkatan kualitas satuan pendidikan.", "Mengevaluasi penerapan komunikasi efektif dengan warga satuan pendidikan yang mengarah pada peningkatan kualitas satuan pendidikan.", "Membimbing rekan sejawat dengan menggunakan agensi diri dalam penerapan komunikasi efektif dengan warga satuan pendidikan yang mengarah pada peningkatan kualitas satuan pendidikan."]}, {"id": "2.2.2", "text": "Pengorganisasian tugas-tugas bersama warga satuan pendidikan untuk peningkatan kualitas satuan pendidikan.", "levels": ["Memahami pentingnya pengorganisasian tugas-tugas bersama warga satuan pendidikan untuk peningkatan kualitas satuan pendidikan.", "Menerapkan pengorganisasian tugas-tugas bersama warga satuan pendidikan untuk peningkatan kualitas satuan pendidikan.", "Menganalisis faktor-faktor yang memengaruhi penerapan pengorganisasian tugas-tugas bersama warga satuan pendidikan untuk peningkatan kualitas satuan pendidikan.", "Mengevaluasi penerapan pengorganisasian tugas-tugas bersama warga satuan pendidikan untuk peningkatan kualitas satuan pendidikan.", "Membimbing rekan sejawat dengan menggunakan agensi diri dalam penerapan pengorganisasian tugas-tugas bersama warga satuan pendidikan untuk peningkatan kualitas satuan pendidikan."]}, {"id": "2.2.3", "text": "Inisiatif berkontribusi untuk mencapai tujuan bersama dalam peningkatan kualitas satuan pendidikan", "levels": ["Memahami pentingnya inisiatif berkontribusi untuk mencapai tujuan bersama dalam peningkatan kualitas satuan pendidikan.", "Menerapkan inisiatif berkontribusi untuk mencapai tujuan bersama dalam peningkatan kualitas satuan pendidikan", "Menganalisis faktor-faktor yang memengaruhi penerapan inisiatif berkontribusi untuk mencapai tujuan bersama dalam peningkatan kualitas satuan pendidikan.", "Mengevaluasi penerapan inisiatif berkontribusi untuk mencapai tujuan bersama dalam peningkatan kualitas satuan pendidikan.", "Membimbing rekan sejawat dengan menggunakan agensi diri pada penerapan inisiatif berkontribusi untuk mencapai tujuan bersama dalam peningkatan kualitas satuan pendidikan."]}]}, {"id": "2.3", "text": "Keterlibatan dalam organisasi profesi dan jejaring yang lebih luas untuk peningkatan kualitas satuan pendidikan.", "subs": [{"id": "2.3.1", "text": "Berpartisipasi aktif dalam organisasi profesi dan jejaring yang lebih luas untuk peningkatan kualitas kepemimpinan di satuan pendidikan.", "levels": ["Memahami pentingnya partisipasi aktif dalam organisasi profesi dan jejaring yang lebih luas, untuk peningkatan kualitas kepemimpinan di satuan pendidikan.", "Berpartisipasi aktif dalam organisasi profesi dan jejaring yang lebih luas, untuk peningkatan kualitas kepemimpinan di satuan pendidikan.", "Menganalisis faktor-faktor yang memengaruhi penerapan partisipasi aktif dalam organisasi profesi dan jejaring yang lebih luas, untuk peningkatan kualitas kepemimpinan di satuan pendidikan.", "Mengevaluasi penerapan partisipasi aktif dalam organisasi profesi dan jejaring yang lebih luas, untuk peningkatan kualitas kepemimpinan di satuan pendidikan.", "Membimbing rekan sejawat dengan menggunakan agensi diri pada penerapan partisipasi aktif dalam organisasi profesi dan jejaring yang lebih luas untuk peningkatan kualitas kepemimpinan di satuan pendidikan."]}, {"id": "2.3.2", "text": "Berbagi praktik baik dan karya tentang kepemimpinan satuan pendidikan untuk peningkatan kualitas satuan pendidikan yang berpusat pada peserta didik.", "levels": ["Memahami pentingnya berbagi praktik baik dan karya tentang kepemimpinan satuan pendidikan untuk peningkatan kualitas satuan pendidikan yang berpusat pada peserta didik.", "Berbagi praktik baik dan karya tentang kepemimpinan satuan pendidikan untuk peningkatan kualitas satuan pendidikan yang berpusat pada peserta didik.", "Menganalisis faktor-faktor yang memengaruhi penerapan berbagi praktik baik dan karya tentang kepemimpinan satuan pendidikan untuk peningkatan kualitas satuan pendidikan yang berpusat pada peserta didik.", "Mengevaluasi penerapan berbagi praktik baik dan karya tentang kepemimpinan satuan pendidikan untuk peningkatan kualitas satuan pendidikan yang berpusat pada peserta didik.", "Membimbing rekan sejawat dengan menggunakan agensi diri dalam berbagi praktik baik dan karya tentang kepemimpinan satuan pendidikan untuk peningkatan kualitas satuan pendidikan yang berpusat pada peserta didik."]}]}]}, {"title": "3. Kompetensi Profesional", "indicators": [{"id": "3.1", "text": "Pengembangan visi dan budaya belajar satuan pendidikan.", "subs": [{"id": "3.1.1", "text": "Kepemimpinan satuan pendidikan dalam mewujudkan visi yang berpusat pada peserta didik dengan melibatkan warga satuan pendidikan.", "levels": ["Memahami konsep kepemimpinan satuan pendidikan dalam mewujudkan visi yang berpusat pada peserta didik dengan melibatkan warga satuan pendidikan.", "Menerapkan kepemimpinan satuan pendidikan dalam mewujudkan visi yang berpusat pada peserta didik dengan melibatkan warga satuan pendidikan.", "Menganalisis faktor-faktor yang memengaruhi penerapan kepemimpinan satuan pendidikan dalam mewujudkan visi yang berpusat pada peserta didik dengan melibatkan warga satuan pendidikan.", "Mengevaluasi penerapan kepemimpinan satuan pendidikan dalam mewujudkan visi yang berpusat pada peserta didik dengan melibatkan warga satuan pendidikan.", "Membimbing rekan sejawat dengan menggunakan agensi diri pada penerapan kepemimpinan satuan pendidikan dalam mewujudkan visi yang berpusat pada peserta didik dengan melibatkan warga satuan pendidikan."]}, {"id": "3.1.2", "text": "Pengembangan kebiasaan belajar sebagai cerminan visi satuan pendidikan yang berpusat pada peserta didik.", "levels": ["Memahami konsep pengembangan kebiasaan belajar sebagai cerminan visi satuan pendidikan yang berpusat pada peserta didik.", "Menerapkan pengembangan kebiasaan belajar sebagai cerminan visi satuan pendidikan yang berpusat pada peserta didik.", "Menganalisis faktor-faktor yang memengaruhi penerapan pengembangan kebiasaan belajar sebagai cerminan visi satuan pendidikan yang berpusat pada peserta didik.", "Mengevaluasi penerapan pengembangan kebiasaan belajar sebagai cerminan visi satuan pendidikan yang berpusat pada peserta didik.", "Membimbing rekan sejawat dengan menggunakan agensi diri dalam penerapan pengembangan kebiasaan belajar sebagai cerminan visi satuan pendidikan yang berpusat pada peserta didik."]}, {"id": "3.1.3", "text": "Pengelolaan komunitas belajar dalam satuan pendidikan yang berbasis data dengan berorientasi pada peningkatan capaian belajar peserta didik.", "levels": ["Memahami konsep pengelolaan komunitas belajar dalam satuan pendidikan yang berbasis data dengan berorientasi pada peningkatan capaian belajar peserta didik.", "Menerapkan pengelolaan komunitas belajar dalam satuan pendidikan yang berbasis data dengan berorientasi pada peningkatan capaian belajar peserta didik.", "Menganalisis faktor-faktor yang memengaruhi penerapan pengelolaan komunitas belajar dalam satuan pendidikan yang berbasis data dengan berorientasi pada peningkatan capaian belajar peserta didik.", "Mengevaluasi penerapan pengelolaan komunitas belajar dalam satuan pendidikan yang berbasis data dengan berorientasi pada peningkatan capaian belajar peserta didik.", "Membimbing rekan sejawat dengan menggunakan agensi diri pada penerapan pengelolaan komunitas belajar dalam satuan pendidikan yang berbasis data dengan berorientasi pada peningkatan capaian belajar peserta didik."]}]}, {"id": "3.2", "text": "Kepemimpinan pembelajaran yang berpusat pada peserta didik", "subs": [{"id": "3.2.1", "text": "Kepemimpinan pembelajaran dalam membudayakan lingkungan yang aman, nyaman, dan inklusif untuk warga satuan pendidikan.", "levels": ["Memahami konsep kepemimpinan pembelajaran dalam membudayakan lingkungan yang aman, nyaman, dan inklusif untuk seluruh warga satuan pendidikan.", "Menerapkan kepemimpinan pembelajaran dalam membudayakan lingkungan yang aman, nyaman, dan inklusif untuk seluruh warga satuan pendidikan.", "Menganalisis faktor-faktor yang memengaruhi kepemimpinan pembelajaran dalam membudayakan lingkungan yang aman, nyaman, dan inklusif untuk seluruh warga satuan pendidikan.", "Mengevaluasi penerapan kepemimpinan pembelajaran dalam membudayakan lingkungan yang aman, nyaman, dan inklusif untuk seluruh warga satuan pendidikan.", "Membimbing rekan sejawat dengan menggunakan agensi diri pada penerapan kepemimpinan pembelajaran dalam membudayakan lingkungan yang aman, nyaman, dan inklusif untuk seluruh warga satuan pendidikan."]}, {"id": "3.2.2", "text": "Kepemimpinan pembelajaran dalam perencanaan, pelaksanaan, asesmen, dan pelaporan capaian belajar peserta didik dengan memperhatikan karakteristik guru.", "levels": ["Memahami konsep kepemimpinan pembelajaran dalam perencanaan, pelaksanaan, asesmen, dan pelaporan capaian pembelajaran peserta didik dengan memperhatikan karakteristik guru.", "Menerapkan kepemimpinan pembelajaran dalam perencanaan, pelaksanaan, asesmen, dan pelaporan capaian belajar peserta didik dengan memperhatikan karakteristik guru.", "Menganalisis faktor-faktor yang memengaruhi penerapan kepemimpinan pembelajaran dalam perencanaan, pelaksanaan, asesmen, dan pelaporan capaian belajar peserta didik dengan memperhatikan karakteristik guru.", "Mengevaluasi penerapan kepemimpinan pembelajaran dalam perencanaan, pelaksanaan, asesmen, dan pelaporan capaian belajar peserta didik dengan memperhatikan karakteristik guru.", "Membimbing rekan sejawat dengan menggunakan agensi diri pada penerapan kepemimpinan pembelajaran dalam perencanaan, pelaksanaan, asesmen, dan pelaporan capaian belajar peserta didik dengan memperhatikan karakteristik guru."]}]}, {"id": "3.3", "text": "Pengelolaan sumber daya satuan pendidikan secara efektif, transparan, dan akuntabel.", "subs": [{"id": "3.3.1", "text": "Penelusuran sumber daya satuan pendidikan yang berasal dari berbagai sumber untuk perencanaan dan pelaksanaan program.", "levels": ["Memahami konsep penelusuran sumber daya satuan pendidikan yang berasal dari berbagai sumber untuk perencanaan dan pelaksanaan program.", "Menerapkan penelusuran sumber daya satuan pendidikan yang berasal dari berbagai sumber untuk perencanaan dan pelaksanaan program.", "Menganalisis faktor-faktor yang memengaruhi penerapan penelusuran sumber daya satuan pendidikan yang berasal dari berbagai sumber untuk perencanaan dan pelaksanaan program.", "Mengevaluasi penerapan penelusuran sumber daya satuan pendidikan yang berasal dari berbagai sumber untuk perencanaan dan pelaksanaan program.", "Membimbing rekan sejawat dengan menggunakan agensi diri dalam penerapan penelusuran sumber daya satuan pendidikan yang berasal dari berbagai sumber untuk perencanaan dan pelaksanaan program."]}, {"id": "3.3.2", "text": "Pengelolaan sumber daya satuan pendidikan secara efektif untuk peningkatan pembelajaran peserta didik.", "levels": ["Memahami konsep pengelolaan sumber daya satuan pendidikan secara efektif untuk peningkatan pembelajaran peserta didik.", "Menerapkan pengelolaan sumber daya satuan pendidikan secara efektif untuk peningkatan pembelajaran peserta didik.", "Menganalisis faktor-faktor yang memengaruhi penerapan pengelolaan sumber daya satuan pendidikan secara efektif untuk peningkatan pembelajaran peserta didik.", "Mengevaluasi penerapan pengelolaan sumber daya satuan pendidikan secara efektif untuk peningkatan pembelajaran peserta didik.", "Membimbing rekan sejawat dengan menggunakan agensi diri dalam penerapan pengelolaan sumber daya satuan pendidikan secara efektif untuk peningkatan pembelajaran peserta didik."]}, {"id": "3.3.3", "text": "Pengelolaan sumber daya satuan pendidikan secara transparan dan akuntabel.", "levels": ["Memahami konsep pengelolaan sumber daya satuan pendidikan secara transparan dan akuntabel.", "Menerapkan pengelolaan sumber daya satuan pendidikan secara transparan dan akuntabel.", "Menganalisis faktor-faktor yang memengaruhi penerapan pengelolaan sumber daya satuan pendidikan secara transparan dan akuntabel.", "Mengevaluasi penerapan pengelolaan sumber daya satuan pendidikan secara transparan dan akuntabel.", "Membimbing rekan sejawat dengan menggunakan agensi diri dalam penerapan pengelolaan sumber daya satuan pendidikan secara transparan dan akuntabel."]}]}]}];
 const ADMIN_LOCAL = {u:'edkks',p:'12345678'}; // cadangan bila server tidak terjangkau; penyimpanan pengaturan tetap divalidasi server
 const FONTS = ['Montserrat','Poppins','Inter','Roboto','Open Sans','Lato','Nunito','Raleway','Merriweather','Playfair Display','Source Sans 3'];
 const DEF = {
   colors:['#047857','#10b981','#f59e0b','#f97316'],
-  img:'https://teddymutadi.github.io/manajemen/nutrimetron.png', imgSize:600,
+  img:'https://teddymutadi.github.io/diklat/logoedkks.png', imgSize:600,
   title:'EVALUASI DIRI KOMPETENSI KEPALA SEKOLAH',
   sub1:'EDKKS merupakan aplikasi yang membantu Kepala Sekolah/Madrasah untuk mengevaluasi diri seberapa besar tingkat kompetensi pada aspek kepribadian, aspek sosial, dan aspek profesional. Setelah selesai melakukan evaluasi diri dengan tool APLIKASI EDKKS maka akan dihasilkan grafik radar. Setelah Kepala Sekolah/Madrasah menganalisis grafik radar maka Kepala Sekolah/Madrasah dapat menemukan kelebihan dan kelemahannya. Setelah itu Kepala Sekolah/Madrasah menentukan praksis-praksis untuk meningkatkan atau mentransformasi kepemimpinannya menuju kepemimpinan yang lebih baik di masa mendatang (lead better tomorrow).',
   sub2:'Dibuat dengan penuh cinta oleh: Dr. H. Mutadi, M. Ed. Widyaiswara BDK Semarang',
   titleFont:'Montserrat', subFont:'Poppins', titleSize:44, subSize:16,
-  footer:'©2026 – Muhammad Iqbal Muhtada\nMahasiswa Poltekkes Semarang'
+  footer:'©2026 – Dr. H. Mutadi, M. Ed.\nWidyaiswara BDK Semarang',
+  welTitle:'EVALUASI DIRI KOMPETENSI KEPALA SEKOLAH/MADRASAH', welTag:'Evaluate Yourself, Transform Your Leadership, Shape the Future!', welBy:'Dibuat dengan penuh cinta oleh: Dr. H. Mutadi, M. Ed.',
+  welImg:'https://teddymutadi.github.io/diklat/logoedkks.png', welImgSize:600, welFont:'Montserrat'
 };
 const $=id=>document.getElementById(id);
 let S=Object.assign({},DEF,JSON.parse(localStorage.getItem('edkks_set')||'{}'));
@@ -339,11 +352,17 @@ $('loginForm').addEventListener('submit',async ev=>{
 
 async function enterApp(){
   await loadSettings();
+  if(session.role==='user'){
+    if(localStorage.getItem('edkks_owner')!==session.nama){ans={};ident=null;reco='';['edkks_ans','edkks_id','edkks_reco'].forEach(k=>localStorage.removeItem(k));}
+    localStorage.setItem('edkks_owner',session.nama);
+  }else{ans={};ident=null;reco='';}   // admin: pratinjau kosong, tidak menyentuh data user
+  page=0;
   $('welcome').classList.add('hidden');$('app').classList.remove('hidden');
   $('whoami').textContent=(session.role==='admin'?'👑 Admin':'👤 '+session.nama);
   $('hbBtn').classList.toggle('hidden',session.role!=='admin');
+  $('btnLogout').textContent=session.role==='admin'?'Logout Admin':'Keluar';
   applySettings();buildNav();render();window.scrollTo(0,0);
-  if(!ident){ $('iNama').value=session.role==='user'?session.nama:''; $('modal').classList.remove('hidden'); }
+  if(session.role==='user'&&!ident){ $('iNama').value=session.role==='user'?session.nama:''; $('modal').classList.remove('hidden'); }
 }
 $('btnLogout').onclick=()=>{session=null;closeDrawer();$('app').classList.add('hidden');$('welcome').classList.remove('hidden');$('aPass').value=''};
 $('goBtn').onclick=()=>$('nav').scrollIntoView({behavior:'smooth'});
@@ -356,7 +375,13 @@ function applyFontSizes(){
   document.documentElement.style.setProperty('--ss',(S.subSize*Math.max(.8,k)).toFixed(1)+'px');
 }
 addEventListener('resize',applyFontSizes);
+function applyWelcome(){
+  $('wTitle').textContent=S.welTitle;$('wTag').textContent=S.welTag;$('wBy').textContent=S.welBy;
+  $('wImg').src=S.welImg;document.documentElement.style.setProperty('--wimg',S.welImgSize+'px');
+  [$('wTitle'),$('wTag'),$('wBy')].forEach(e=>e.style.fontFamily=`'${S.welFont}',sans-serif`);
+}
 function applySettings(){
+  applyWelcome();
   document.documentElement.style.setProperty('--hg',gradient());
   $('hSub1').textContent=S.sub1;$('hSub2').textContent=S.sub2;
   $('hTitle').style.fontFamily=`'${S.titleFont}',sans-serif`;
@@ -368,7 +393,7 @@ function applySettings(){
 }
 function typeTitle(text){
   clearInterval(typeTimer);const el=$('ttl');el.textContent='';let i=0;
-  typeTimer=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(typeTimer);setTimeout(()=>typeTitle(text),6000)}},70);
+  typeTimer=setInterval(()=>{el.textContent=text.slice(0,++i);if(i>=text.length)clearInterval(typeTimer)},70);
 }
 function buildCode(){
   const box=$('codebg');if(box.childElementCount)return;
@@ -386,8 +411,9 @@ function fillDrawer(){
   $('colorList').innerHTML='';S.colors.forEach((c,i)=>addColorRow(c));
   $('sImg').value=S.img;$('sImgSize').value=S.imgSize;$('sImgV').textContent=S.imgSize;
   $('sTitle').value=S.title;$('sSub1').value=S.sub1;$('sSub2').value=S.sub2;
-  [$('sTF'),$('sSF')].forEach(s=>s.innerHTML=FONTS.map(f=>`<option style="font-family:'${f}'">${f}</option>`).join(''));
+  [$('sTF'),$('sSF'),$('sWF')].forEach(s=>s.innerHTML=FONTS.map(f=>`<option style="font-family:'${f}'">${f}</option>`).join(''));
   $('sTF').value=S.titleFont;$('sSF').value=S.subFont;$('sTS').value=S.titleSize;$('sSS').value=S.subSize;$('sFoot').value=S.footer;
+  $('sWT').value=S.welTitle;$('sWG').value=S.welTag;$('sWB').value=S.welBy;$('sWI').value=S.welImg;$('sWIS').value=S.welImgSize;$('sWISV').textContent=S.welImgSize;$('sWF').value=S.welFont;
 }
 function addColorRow(c){
   const d=document.createElement('div');d.className='crow';
@@ -401,6 +427,13 @@ function addColorRow(c){
 function colorsNow(){return [...$('colorList').querySelectorAll('input[type=color]')].map(i=>i.value)}
 function livePreview(){document.documentElement.style.setProperty('--hg',`linear-gradient(135deg,${colorsNow().join(',')})`)}
 $('addColor').onclick=()=>{if($('colorList').children.length<6){addColorRow('#10b981');livePreview()}};
+$('sWIS').oninput=e=>{$('sWISV').textContent=e.target.value;document.documentElement.style.setProperty('--wimg',e.target.value+'px')};
+$('btnReset').onclick=async()=>{
+  if(!session||session.role!=='admin'||!confirm('Kembalikan semua pengaturan tampilan ke awal?'))return;
+  S=Object.assign({},DEF);localStorage.setItem('edkks_set',JSON.stringify(S));applySettings();fillDrawer();
+  try{await api({action:'saveSettings',username:session.user,password:session.pass,settings:S})}catch(e){}
+  toast('Pengaturan dikembalikan ke awal.');
+};
 $('sImgSize').oninput=e=>{$('sImgV').textContent=e.target.value;$('hImg').style.width=e.target.value+'px'};
 function openDrawer(){if(!session||session.role!=='admin')return;fillDrawer();$('drawer').classList.add('open');$('veil').classList.remove('hidden')}
 function closeDrawer(){$('drawer').classList.remove('open');$('veil').classList.add('hidden')}
@@ -409,7 +442,8 @@ $('btnSaveSet').onclick=async()=>{
   if(!session||session.role!=='admin')return;
   const ns={colors:colorsNow(),img:$('sImg').value.trim()||DEF.img,imgSize:+$('sImgSize').value,title:$('sTitle').value.trim()||DEF.title,
     sub1:$('sSub1').value.trim(),sub2:$('sSub2').value.trim(),titleFont:$('sTF').value,subFont:$('sSF').value,
-    titleSize:+$('sTS').value||44,subSize:+$('sSS').value||16,footer:$('sFoot').value};
+    titleSize:+$('sTS').value||44,subSize:+$('sSS').value||16,footer:$('sFoot').value,
+    welTitle:$('sWT').value.trim()||DEF.welTitle,welTag:$('sWG').value.trim()||DEF.welTag,welBy:$('sWB').value.trim()||DEF.welBy,welImg:$('sWI').value.trim()||DEF.welImg,welImgSize:+$('sWIS').value||600,welFont:$('sWF').value};
   S=Object.assign({},DEF,ns);localStorage.setItem('edkks_set',JSON.stringify(S));applySettings();
   const m=$('setMsg');m.className='msg';m.textContent='Menyimpan...';
   try{const j=await api({action:'saveSettings',username:session.user,password:session.pass,settings:S});
@@ -455,16 +489,18 @@ function render(){
     });
     h+=`<div class="pnav"><button class="btn ghost" ${page===0?'disabled':''} onclick="go(${page-1})">← Sebelumnya</button><button class="btn ${page%2?'':'or'}" onclick="go(${page+1})">${page===2?'Lihat Grafik Radar →':'Selanjutnya →'}</button></div>`;
     m.innerHTML=h;
-    m.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{ans[r.dataset.id]=+r.value;localStorage.setItem('edkks_ans',JSON.stringify(ans));updateProgress()}));
+    m.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{ans[r.dataset.id]=+r.value;if(session.role==='user')localStorage.setItem('edkks_ans',JSON.stringify(ans));updateProgress()}));
   }else{
-    m.innerHTML=`<div class="pg-title"><h2>Grafik Radar Kompetensi</h2><button class="btn ghost" onclick="$('modal').classList.remove('hidden');fillId()">✎ Ubah data diri</button></div>
-    <div class="card" id="idSum"></div>
-    <div class="card"><div class="chartScroll"><div class="chartWrap"><canvas id="radar"></canvas></div></div><p id="warn" style="color:#c2410c;font-size:.85rem;text-align:center"></p></div>
+    const adm=session&&session.role==='admin';
+    m.innerHTML=`<div class="pg-title"><h2>Grafik Radar Kompetensi</h2>${adm?'':'<button class="btn ghost" onclick="$(\'modal\').classList.remove(\'hidden\');fillId()">✎ Ubah data diri</button>'}</div>
+    ${adm?'<div class="card" style="color:var(--mut)">Mode Admin: pratinjau tampilan. Input data Kepala Sekolah hanya tersedia pada login User.</div>':'<div class="card" id="idSum"></div>'}
+    <div class="card"><div class="chartScroll"><div class="chartWrap"><canvas id="radar"></canvas></div></div><p id="warn" style="color:#c2410c;font-size:.85rem;text-align:center"></p>
+      <div class="ptinfo" id="ptInfo">Klik salah satu titik pada grafik untuk melihat nomor dan bunyi indikatornya.</div></div>
     <div class="card"><div class="fld" style="margin:0"><label>Rekomendasi / Praksis yang akan dilakukan terhadap kompetensi yang masih rendah</label>
       <textarea id="reco" placeholder=""></textarea></div></div>
-    <div class="pnav"><button class="btn ghost" onclick="go(2)">← Kembali</button><button class="btn or" id="btnDl">⬇ DOWNLOAD HASIL EVALUASI</button></div>`;
-    $('reco').value=reco;$('reco').oninput=e=>{reco=e.target.value;localStorage.setItem('edkks_reco',reco)};
-    $('btnDl').onclick=downloadPdf;showId();drawRadar();
+    <div class="pnav"><button class="btn ghost" onclick="go(2)">← Kembali</button>${adm?'':'<button class="btn or" id="btnDl">⬇ DOWNLOAD HASIL EVALUASI</button>'}</div>`;
+    $('reco').value=reco;$('reco').oninput=e=>{reco=e.target.value;if(!adm)localStorage.setItem('edkks_reco',reco)};
+    if($('btnDl'))$('btnDl').onclick=downloadPdf;showId();drawRadar();
   }
   updateProgress();
 }
@@ -489,11 +525,14 @@ function drawRadar(){
   if(chart)chart.destroy();
   chart=new Chart($('radar'),{type:'radar',data:{labels,datasets:[{label:'Skor EDKKS',data,
     backgroundColor:'rgba(16,185,129,.22)',borderColor:'#059669',borderWidth:2,
-    pointBackgroundColor:isInd.map(v=>v?'#f97316':'#10b981'),pointRadius:isInd.map(v=>v?5:3.5)}]},
-    options:{responsive:true,maintainAspectRatio:true,animation:false,layout:{padding:10},
+    pointBackgroundColor:isInd.map(v=>v?'#f97316':'#10b981'),pointRadius:isInd.map(v=>v?5:3.5),pointHitRadius:16,pointHoverRadius:8}]},
+    options:{responsive:true,maintainAspectRatio:true,animation:false,layout:{padding:10},interaction:{mode:'nearest',intersect:true},
+      onClick:(ev,els)=>{if(!els.length)return;const it=allItems[els[0].index],box=$('ptInfo');box.className='ptinfo'+(it.type==='ind'?' o':'');
+        box.innerHTML=`<b>${it.type==='ind'?'Indikator':'Sub-Indikator'} ${it.id}</b> &nbsp;·&nbsp; skor <b>${fmt(scoreOf(it))}</b><br>${esc(it.text)}`},
+      onHover:(ev,els)=>{ev.native.target.style.cursor=els.length?'pointer':'default'},
       scales:{r:{min:0,max:5,ticks:{stepSize:1,backdropColor:'transparent',font:{size:11}},grid:{color:'#e2e8f0'},angleLines:{color:'#e2e8f0'},
         pointLabels:{font:ctx=>({size:isInd[ctx.index]?12:10.5,weight:isInd[ctx.index]?'700':'400'}),color:ctx=>isInd[ctx.index]?'#c2410c':'#047857'}}},
-      plugins:{legend:{display:false}}}});
+      plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>{const it=allItems[i[0].dataIndex];return (it.type==='ind'?'Indikator ':'Sub-Indikator ')+it.id},label:i=>{const it=allItems[i.dataIndex];const w=[];for(let k=0;k<it.text.length&&w.length<4;k+=60)w.push(it.text.slice(k,k+60));return ['Skor: '+fmt(scoreOf(it))].concat(w)}}}}}});
 }
 
 /* ---------- DOWNLOAD ---------- */
@@ -523,6 +562,7 @@ async function downloadPdf(){
   const sk={};allItems.forEach(it=>sk[it.id]=+scoreOf(it).toFixed(2));
   api({action:'saveResult',ident,skor:sk,rekomendasi:reco}).then(j=>toast(j&&j.ok?'PDF diunduh & hasil tersimpan di spreadsheet.':'PDF diunduh.')).catch(()=>toast('PDF diunduh.'));
 }
+applyWelcome();loadSettings().then(applyWelcome);
 </script>
 </body>
 </html>
