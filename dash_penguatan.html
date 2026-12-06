@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Pelatihan Kepala Madrasah</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto:wght@400;700&family=Inter:wght@400;600;700&family=Montserrat:wght@400;600;700&family=Open+Sans:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--a:#10b981}
+body{font-family:Poppins,sans-serif;background:#fff;color:#1f2937}
+.grad{background:linear-gradient(135deg,var(--g1),var(--g2),var(--g3),var(--g1));background-size:400% 400%;animation:wave 16s ease-in-out infinite}
+@keyframes wave{0%{background-position:0 0}50%{background-position:100% 100%}100%{background-position:0 0}}
+@keyframes bob{0%,100%{transform:translateY(-14px)}50%{transform:translateY(14px)}}
+.bob{animation:bob 4s ease-in-out infinite;max-width:100%;object-fit:contain}
+.hide{display:none!important}
+/* welcome */
+#welcome{height:100vh;overflow:hidden;display:flex;flex-direction:column;color:#fff}
+#welcome header{text-align:center;padding:14px 16px}
+#welcome h1{font-size:clamp(18px,2.8vw,34px)}#welcome h2{font-size:clamp(13px,1.6vw,20px);font-weight:400;margin:4px 0}#welcome h3{font-size:clamp(11px,1.2vw,15px);font-weight:400;opacity:.9}
+.wmain{flex:1;display:flex;align-items:center;justify-content:space-around;gap:16px;padding:8px 4vw;min-height:0}
+.wmain .bob{max-height:68vh}
+.login{background:rgba(255,255,255,.95);color:#1f2937;border-radius:18px;padding:24px;width:min(360px,100%);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.login h3{margin-bottom:10px}.login label{display:block;font-size:13px;margin:10px 0 4px}
+.login input[type=text],.login input[type=password],.modal input,.modal textarea,.modal select{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;background:#fff;font:inherit}
+.radios{display:flex;gap:18px;margin-bottom:6px}
+.btn{background:var(--a);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.o{background:#f97316}.btn.g{background:#e5e7eb;color:#111}.btn.r{background:#ef4444}
+.login .btn{width:100%;margin-top:14px}#err{color:#ef4444;font-size:13px;margin-top:8px}
+/* dashboard */
+#dash{min-height:100vh;display:flex;flex-direction:column}
+.hdr{position:relative;overflow:hidden;color:#fff;padding:22px 5vw}
+.code{position:absolute;inset:0;opacity:.13;overflow:hidden;font:12px monospace;white-space:pre;pointer-events:none}
+.code div{animation:up 40s linear infinite}@keyframes up{to{transform:translateY(-50%)}}
+.hrow{position:relative;display:flex;align-items:center;gap:20px}
+.hl{flex:0 0 65%;max-width:65%}.hr{flex:1;text-align:center}
+.hl h1{font-size:clamp(20px,3vw,38px)}.hl p{font-size:clamp(13px,1.5vw,19px);margin-top:8px}
+.hr img{max-height:340px}
+.bar{position:absolute;top:10px;right:14px;z-index:5;display:flex;gap:8px}
+.ham{font-size:20px;background:#fff;color:#111;border:0;border-radius:8px;width:40px;height:38px;cursor:pointer}
+.drawer{position:fixed;top:0;left:-320px;width:300px;height:100%;background:#fff;z-index:20;box-shadow:4px 0 24px rgba(0,0,0,.2);padding:20px;transition:left .3s;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.drawer.open{left:0}.drawer .btn{text-align:left}
+.content{flex:1;background:#f9fafb;padding:28px 5vw}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{background:#fff;border-radius:16px;padding:20px;border-top:5px solid var(--c);box-shadow:0 4px 16px rgba(0,0,0,.07);display:flex;flex-direction:column;gap:10px}
+.card.adm{cursor:grab}.card svg{width:44px;height:44px;color:var(--c)}
+.card h3{font-size:17px}.card p{font-size:14px;color:#4b5563;flex:1}
+.card .btn{background:var(--c);text-align:center;text-decoration:none;font-size:14px}
+.ctl{display:flex;gap:6px}.ctl .btn{padding:6px 10px;font-size:12px}
+footer{color:#fff;text-align:center;padding:18px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal{background:#fff;border-radius:16px;padding:22px;width:min(520px,100%);max-height:92vh;overflow:auto}
+.modal label{display:block;font-size:13px;margin:10px 0 4px}.modal input[type=color]{height:42px;padding:2px}
+.modal .row{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
+.svgs{display:flex;gap:6px;flex-wrap:wrap}.svgs span{width:42px;height:42px;border:1px solid #d1d5db;border-radius:8px;padding:6px;cursor:pointer;color:#10b981}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:10px;z-index:40;font-size:14px}
+@media(max-width:800px){.wmain{flex-direction:column;justify-content:center}.wmain .bob{max-height:30vh}.hrow{flex-direction:column}.hl{flex:none;max-width:100%}.hr img{max-height:200px}}
+</style></head><body>
+
+<section id="welcome" class="grad">
+<header><h1 id="wt1"></h1><h2 id="wt2"></h2><h3 id="wt3"></h3></header>
+<div class="wmain"><img id="wimg" class="bob" alt="">
+<div class="login"><h3>Login</h3>
+<div class="radios"><label><input type="radio" name="r" value="user" checked> User</label><label><input type="radio" name="r" value="admin"> Admin</label></div>
+<label>Masukkan Username:</label><input type="text" id="lu" autocomplete="off">
+<label>Masukkan password:</label><input type="password" id="lp" autocomplete="off">
+<button class="btn" onclick="login()">LOGIN</button><div id="err"></div></div></div></section>
+
+<section id="dash" class="hide">
+<div class="hdr grad" id="hdr"><div class="code"><div id="code"></div></div>
+<div class="bar"><button class="ham admin" onclick="drawer.classList.toggle('open')">☰</button><button class="btn o" onclick="logout()">LOGOUT</button></div>
+<div class="hrow"><div class="hl"><h1 id="ht"></h1><p id="hs1"></p><p id="hs2"></p></div><div class="hr"><img id="himg" class="bob" alt=""></div></div></div>
+<div class="content"><div class="grid" id="grid"></div></div>
+<footer class="grad" id="ftr"><div id="f1"></div><div id="f2"></div></footer>
+</section>
+
+<aside class="drawer" id="drawer"><h3>Menu Admin</h3>
+<button class="btn" onclick="editW()">Edit Welcome Page</button>
+<button class="btn" onclick="editH()">Edit Header &amp; Gradasi</button>
+<button class="btn" onclick="editF()">Edit Footer</button>
+<button class="btn" onclick="editCard()">+ Tambah Kartu</button>
+<button class="btn" onclick="editFont()">Jenis Font</button>
+<button class="btn o" onclick="editAccent()">Pilih Warna Aksen</button>
+<button class="btn g" onclick="drawer.classList.remove('open')">Tutup</button></aside>
+<div id="modal"></div>
+
+<script>
+/* ===== PENGATURAN: tempel URL Web App Apps Script di sini ===== */
+const API='PASTE_URL_WEB_APP_DI_SINI';
+const ACC={emerald:'#10b981',orange:'#f97316'};
+const ICONS=['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h12"/></svg>',
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/></svg>',
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V10l7-6 7 6v11M10 21v-6h4v6"/></svg>',
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3.5 3.5 0 0 1 0 6M22 20c0-3-2-5-4-5.6"/></svg>',
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'];
+const FONTS=['Poppins','Roboto','Inter','Montserrat','Open Sans','Lato','Arial','Verdana','Georgia','Times New Roman','Trebuchet MS','Tahoma'];
+const IMG='https://teddymutadi.github.io/diklat/penguatankamad.png';
+const DEF={w:{t1:'PENGUATAN KEPALA MADRASAH DAN PENYUSUNAN RKM',t2:'Pengintegrasian Kurikulum Penguatan Kepala Madrasah dan Kemampuan Penyusunan RKM',t3:'Dibuat dengan penuh cinta oleh: Dr. H. Mutadi, S. Pd., M. Ed.',img:IMG,size:600,g1:'#06b6d4',g2:'#10b981',g3:'#6366f1'},
+h:{t:'DASHBOARD PELATIHAN PENGATAN KEPALA MADRASAH DAN PENYUSUNAN RKM',s1:'Kelompok Kerja Madrasah Tsanawiyah (KKMTs) Pati Tahun 2026',s2:'Pelatihan Kerja Sama dengan BDK Semarang',img:IMG,size:600,g1:'#059669',g2:'#0ea5e9',g3:'#f97316'},
+f:{l1:'©2026 – Dr. H. Mutadi, M. Ed.',l2:'Widyaiswara BDK Semarang'},font:'Poppins',accent:'#10b981',
+cards:[{id:1,title:'Materi Pelatihan',desc:'Kumpulan materi Penguatan Kepala Madrasah.',url:'#',btn:'Buka Materi',svg:0,color:'#10b981'},{id:2,title:'Penyusunan RKM',desc:'Panduan dan template Rencana Kerja Madrasah.',url:'#',btn:'Buka RKM',svg:1,color:'#f97316'}]};
+let C=JSON.parse(localStorage.getItem('kamadCfg')||'null')||DEF,role=sessionStorage.getItem('role')||'';
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const G=(o,k)=>o[k]||DEF[k];
+
+async function load(){
+  if(!API.includes('PASTE')){try{const r=await(await fetch(API)).json();if(r.ok&&r.cfg){C=r.cfg;localStorage.setItem('kamadCfg',JSON.stringify(C))}}catch(e){}}
+  render();if(role)enter();
+}
+async function save(){
+  localStorage.setItem('kamadCfg',JSON.stringify(C));render();
+  if(API.includes('PASTE')){toast('Tersimpan lokal (URL Web App belum diisi)');return}
+  try{const r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({u:'admin',p:'12345678',cfg:C})})).json();toast(r.ok?'Tersimpan ke Spreadsheet':'Gagal: '+r.error)}catch(e){toast('Gagal menghubungi Apps Script')}
+}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2500)}
+
+function render(){
+  const w=C.w,h=C.h,r=document.documentElement.style;
+  document.body.style.fontFamily=`'${C.font}',sans-serif`;r.setProperty('--a',C.accent);
+  const wel=$('welcome').style;wel.setProperty('--g1',w.g1);wel.setProperty('--g2',w.g2);wel.setProperty('--g3',w.g3);
+  $('wt1').textContent=w.t1;$('wt2').textContent=w.t2;$('wt3').textContent=w.t3;
+  $('wimg').src=w.img;$('wimg').style.width=w.size+'px';$('wimg').style.height=w.size+'px';
+  [$('hdr'),$('ftr')].forEach(e=>{e.style.setProperty('--g1',h.g1);e.style.setProperty('--g2',h.g2);e.style.setProperty('--g3',h.g3)});
+  $('ht').textContent=h.t;$('hs1').textContent=h.s1;$('hs2').textContent=h.s2;
+  $('himg').src=h.img;$('himg').style.width=h.size+'px';$('himg').style.height=h.size+'px';
+  $('f1').textContent=C.f.l1;$('f2').textContent=C.f.l2;
+  const adm=role==='admin';document.querySelectorAll('.admin').forEach(e=>e.classList.toggle('hide',!adm));
+  $('grid').innerHTML=C.cards.map(c=>`<div class="card ${adm?'adm':''}" style="--c:${c.color}" ${adm?`draggable="true" data-id="${c.id}"`:''}>${ICONS[c.svg]&&c.svg!=='custom'?ICONS[c.svg]:(c.svgCode||'')}<h3>${esc(c.title)}</h3><p>${esc(c.desc)}</p><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.btn)}</a>${adm?`<div class="ctl"><button class="btn g" onclick="editCard(${c.id})">Edit</button><button class="btn r" onclick="delCard(${c.id})">Hapus</button></div>`:''}</div>`).join('');
+  if(adm)dnd();
+}
+function dnd(){
+  let drag=null;
+  document.querySelectorAll('.card.adm').forEach(el=>{
+    el.ondragstart=()=>drag=+el.dataset.id;el.ondragover=e=>e.preventDefault();
+    el.ondrop=e=>{e.preventDefault();const t=+el.dataset.id;if(drag===null||drag===t)return;
+      const a=C.cards.findIndex(c=>c.id===drag),[m]=C.cards.splice(a,1),b=C.cards.findIndex(c=>c.id===t);C.cards.splice(b,0,m);drag=null;save()};
+  });
+}
+function login(){
+  const r=document.querySelector('input[name=r]:checked').value,u=$('lu').value.trim(),p=$('lp').value;
+  const ok=(r==='admin'&&u==='admin'&&p==='12345678')||(r==='user'&&u==='mtspati'&&p==='12345678');
+  if(!ok){$('err').textContent='Username atau password salah.';return}
+  role=r;sessionStorage.setItem('role',r);$('err').textContent='';enter();
+}
+function enter(){$('welcome').classList.add('hide');$('dash').classList.remove('hide');render()}
+function logout(){role='';sessionStorage.removeItem('role');drawer.classList.remove('open');$('dash').classList.add('hide');$('welcome').classList.remove('hide');$('lu').value=$('lp').value='';render()}
+
+/* ===== form modal generik ===== */
+function form(title,fields,onOk){
+  $('modal').innerHTML=`<div class="modal-bg"><div class="modal"><h3>${title}</h3>${fields.map((f,i)=>`<label>${f.l}</label>${f.t==='area'?`<textarea id="f${i}" rows="3">${esc(f.v)}</textarea>`:f.t==='sel'?`<select id="f${i}">${f.o.map(o=>`<option value="${esc(o[0])}" ${o[0]==f.v?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`:f.t==='html'?f.v:`<input id="f${i}" type="${f.t||'text'}" value="${esc(f.v)}">`}`).join('')}<div class="row"><button class="btn g" onclick="modal.innerHTML=''">Batal</button><button class="btn" id="okb">Simpan</button></div></div></div>`;
+  $('okb').onclick=()=>{onOk(fields.map((f,i)=>f.t==='html'?null:$('f'+i).value));modal.innerHTML='';save()};
+}
+const sizeOpt=[[300,'300'],[400,'400'],[500,'500'],[600,'600 (default)']];
+function editW(){const w=C.w;form('Edit Welcome Page',[{l:'Tulisan 1',v:w.t1},{l:'Tulisan 2',v:w.t2},{l:'Tulisan 3',v:w.t3},{l:'URL Gambar',v:w.img},{l:'Ukuran gambar (px, persegi)',t:'number',v:w.size},{l:'Warna gradasi 1',t:'color',v:w.g1},{l:'Warna gradasi 2',t:'color',v:w.g2},{l:'Warna gradasi 3',t:'color',v:w.g3}],v=>{Object.assign(C.w,{t1:v[0],t2:v[1],t3:v[2],img:v[3],size:+v[4]||600,g1:v[5],g2:v[6],g3:v[7]})})}
+function editH(){const h=C.h;form('Edit Header & Gradasi (juga warna footer)',[{l:'Judul',t:'area',v:h.t},{l:'Sub Judul 1',v:h.s1},{l:'Sub Judul 2',v:h.s2},{l:'URL Gambar',v:h.img},{l:'Ukuran gambar (px, persegi)',t:'number',v:h.size},{l:'Warna gradasi 1',t:'color',v:h.g1},{l:'Warna gradasi 2',t:'color',v:h.g2},{l:'Warna gradasi 3',t:'color',v:h.g3}],v=>{Object.assign(C.h,{t:v[0],s1:v[1],s2:v[2],img:v[3],size:+v[4]||600,g1:v[5],g2:v[6],g3:v[7]})})}
+function editF(){form('Edit Footer',[{l:'Baris 1',v:C.f.l1},{l:'Baris 2',v:C.f.l2}],v=>{C.f.l1=v[0];C.f.l2=v[1]})}
+function editFont(){form('Jenis Font',[{l:'Font',t:'sel',v:C.font,o:FONTS.map(f=>[f,f])}],v=>{C.font=v[0]})}
+function editAccent(){form('Pilih Warna Aksen',[{l:'Aksen utama',t:'sel',v:C.accent,o:[[ACC.emerald,'Hijau Emerald'],[ACC.orange,'Orange']]}],v=>{C.accent=v[0]})}
+function editCard(id){
+  const c=C.cards.find(x=>x.id===id)||{title:'',desc:'',url:'',btn:'Buka',svg:0,color:ACC.emerald,svgCode:''};
+  const pick=`<div class="svgs">${ICONS.map((s,i)=>`<span onclick="document.getElementById('f4').value=${i};document.getElementById('f5').value=''">${s}</span>`).join('')}</div>`;
+  form(id?'Edit Kartu':'Tambah Kartu',[{l:'Judul Kartu',v:c.title},{l:'Deskripsi',t:'area',v:c.desc},{l:'URL Link',v:c.url},{l:'Teks Tombol',v:c.btn},{l:'Nomor SVG pilihan (0-5)',t:'number',v:c.svg==='custom'?0:c.svg},{l:'ATAU tempel kode SVG sendiri',t:'area',v:c.svgCode||''},{l:'Pilih warna aksen kartu',t:'sel',v:c.color,o:[[ACC.emerald,'Hijau Emerald'],[ACC.orange,'Orange']]},{l:'Pilihan SVG (klik untuk memilih)',t:'html',v:pick}],v=>{
+    const d={title:v[0],desc:v[1],url:v[2],btn:v[3],svg:v[5].trim()?'custom':Math.min(5,Math.max(0,+v[4]||0)),svgCode:v[5].trim(),color:v[6]};
+    if(id)Object.assign(c,d);else C.cards.push({id:Date.now(),...d});
+  });
+}
+function delCard(id){if(confirm('Hapus kartu ini?')){C.cards=C.cards.filter(c=>c.id!==id);save()}}
+
+$('code').textContent=('const kepalaMadrasah = new Dashboard();\nfunction susunRKM(visi,misi){ return plan(visi,misi); }\nif (pelatihan.aktif) { rkm.update(); }\nlet kurikulum = integrasi(kamad);\n').repeat(60);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('welcome').classList.contains('hide'))login()});
+load();
+</script></body></html>
