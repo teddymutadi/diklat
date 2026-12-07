@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar Biaya Satuan (Unit Cost) Program</title>
+<style>
+:root{
+  --bg:#f3f6f9; --card:#ffffff; --ink:#1b2733; --muted:#5d6b7a; --line:#9fb0c0;
+  --brand:#0f5c70; --brand2:#0b4656; --head:#e3edf3; --accent:#e9f4ee; --danger:#b3261e; --warn:#fff6dd;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+
+/* ---------- LOGIN ---------- */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{width:100%;max-width:400px;background:var(--card);border-radius:14px;padding:28px 26px;box-shadow:0 10px 40px rgba(15,92,112,.15);border-top:5px solid var(--brand)}
+.login-card h1{font-size:20px;margin:0 0 4px;color:var(--brand2)}
+.login-card p{margin:0 0 18px;color:var(--muted)}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:13px}
+input[type=text],input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit}
+input:focus{outline:2px solid var(--brand);outline-offset:1px}
+.btn{border:1px solid var(--brand);background:var(--brand);color:#fff;padding:9px 16px;border-radius:8px;font-weight:600}
+.btn:hover{background:var(--brand2)}
+.btn.ghost{background:#fff;color:var(--brand)}
+.btn.ghost:hover{background:var(--accent)}
+.btn.small{padding:6px 11px;font-size:13px}
+.btn.block{width:100%;margin-top:16px}
+.err{color:var(--danger);min-height:20px;margin-top:10px;font-size:13px}
+.divider{text-align:center;color:var(--muted);margin:14px 0 0;font-size:12px}
+
+/* ---------- APP ---------- */
+header.top{background:var(--brand);color:#fff;padding:12px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header.top h1{font-size:17px;margin:0;flex:1;min-width:200px}
+.role{background:rgba(255,255,255,.18);padding:3px 10px;border-radius:99px;font-size:12px}
+header.top .btn{background:#fff;color:var(--brand);border-color:#fff}
+.banner{background:var(--warn);border-bottom:1px solid #ecd58a;padding:9px 20px;font-size:13px}
+nav.pages{display:flex;flex-wrap:wrap;gap:6px;padding:12px 20px;background:#fff;border-bottom:1px solid #d5dee6}
+nav.pages button{border:1px solid #c5d3de;background:#f7fafc;border-radius:8px;padding:6px 11px;color:var(--ink)}
+nav.pages button b{color:var(--brand);margin-right:4px}
+nav.pages button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+nav.pages button.on b{color:#cfeaf2}
+main{padding:18px 20px 60px;max-width:1500px;margin:0 auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.bar h2{margin:0;font-size:18px;flex:1;min-width:180px}
+.status{font-size:12px;color:var(--muted)}
+.status.bad{color:var(--danger);font-weight:600}
+.empty{background:#fff;border:1px dashed var(--line);padding:30px;text-align:center;border-radius:10px;color:var(--muted)}
+
+/* ---------- TABEL ---------- */
+.tblwrap{background:var(--card);border-radius:12px;padding:16px 16px 18px;margin-bottom:26px;box-shadow:0 2px 10px rgba(20,40,60,.07)}
+.tblhead{display:flex;justify-content:flex-end;margin-bottom:6px}
+.heads{text-align:center;font-weight:700;margin-bottom:10px}
+.heads div{padding:1px 4px;min-height:20px}
+.scroll{overflow-x:auto;border-radius:6px}
+table.sheet{border-collapse:collapse;width:100%;min-width:880px;background:#fff}
+.sheet th,.sheet td{border:1px solid var(--line);padding:6px 8px;vertical-align:middle}
+.sheet thead th{background:var(--head);text-align:center;font-weight:700}
+.sheet thead th.no{background:#f4f8fb;font-weight:600;font-size:12px;color:var(--muted)}
+.sheet td.num{text-align:right;font-variant-numeric:tabular-nums}
+.sheet td.calc{background:#f7faf8}
+.sheet tr.prog td{background:var(--accent);font-weight:700}
+.sheet tr.keg td{font-weight:600}
+.sheet tr.tot td{background:var(--head);font-weight:700}
+.sheet tr.tot td.lab{text-align:center}
+.sheet td.ctl,.sheet th.ctl{width:64px;min-width:64px;background:#fafbfc;text-align:center;white-space:nowrap;padding:3px}
+.sheet tr.tot td.ctl,.sheet tr.prog td.ctl,.sheet tr.keg td.ctl{background:#fafbfc}
+.sheet th.act{background:#fafbfc;padding:3px;white-space:nowrap}
+.mini{border:1px solid #b9c7d3;background:#fff;border-radius:5px;padding:1px 6px;font-size:12px;line-height:1.5;margin:1px}
+.mini:hover{background:var(--accent)}
+.mini.del{color:var(--danger);border-color:#e3b3af}
+.mini.del:hover{background:#fdeceb}
+[contenteditable="true"]{cursor:text}
+[contenteditable="true"]:hover{background:#fffbe8}
+[contenteditable="true"]:focus{outline:2px solid var(--brand);outline-offset:-2px;background:#fff}
+.ket{margin-top:12px}
+.ket .box{min-height:46px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;white-space:pre-wrap}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90vw}
+#toast.show{opacity:.95}
+
+@media print{
+  header.top,nav.pages,.bar .btn,.status,.banner,.tblhead,.ctl,.act,#toast{display:none!important}
+  body{background:#fff}
+  main{padding:0}
+  .tblwrap{box-shadow:none;padding:0;break-inside:avoid;page-break-after:always}
+  .scroll{overflow:visible}
+  table.sheet{min-width:0;font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="login" class="login">
+  <div class="login-card">
+    <h1>Daftar Biaya Satuan (Unit Cost)</h1>
+    <p>Silakan login sebagai admin untuk mengelola tabel, atau masuk sebagai tamu untuk melihat saja.</p>
+    <label for="u">Username</label>
+    <input id="u" type="text" autocomplete="username">
+    <label for="p">Password</label>
+    <input id="p" type="password" autocomplete="current-password">
+    <button id="btnLogin" class="btn block">Login Admin</button>
+    <div class="divider">atau</div>
+    <button id="btnGuest" class="btn ghost block" style="margin-top:8px">Lihat Tabel (tanpa login)</button>
+    <div id="loginErr" class="err" role="alert"></div>
+    <button id="btnTest" class="btn ghost small" style="margin-top:6px">Tes koneksi</button>
+  </div>
+</section>
+
+<!-- ================= APLIKASI ================= -->
+<div id="app" hidden>
+  <header class="top">
+    <h1>Daftar Biaya Satuan (Unit Cost) Program</h1>
+    <span id="role" class="role"></span>
+    <button id="btnOut" class="btn small"></button>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <nav id="nav" class="pages"></nav>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   PENGATURAN
+   Tempel URL Web App Google Apps Script (yang berakhiran /exec) di bawah.
+   ===================================================================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbz8RcoJ4lGsJUptXcemRFA9bBXC7PlbSSd65OxQcIfwk7d87VZR8W4etT7C5vpoLPA6Ew/exec';
+
+/* ---------- 12 PAGE ---------- */
+const PAGES = [
+  {n:1,  name:'Standar Isi',     prog:'1. Program Pemenuhan Standar Isi (Kurikulum)',                    keg:'Kegiatan : ..........'},
+  {n:2,  name:'Standar Proses',  prog:'2. Program Pemenuhan Standar Proses',                             keg:'Kegiatan : ..............'},
+  {n:3,  name:'SKL',             prog:'3. Program Pemenuhan Standar Kompetensi Lulusan',                 keg:'Kegiatan : ............'},
+  {n:4,  name:'Tendik',          prog:'4. Program Pemenuhan Standar Pendidik dan Tenaga Kependidikan',   keg:'Kegiatan : ...........'},
+  {n:5,  name:'Sarpras',         prog:'5. Program Pemenuhan Standar Sarana dan Prasarana Pendidikan',    keg:'Kegiatan : ........'},
+  {n:6,  name:'Pengelolaan',     prog:'6. Program Pemenuhan Standar Pengelolaan pendidikan',             keg:'Kegiatan : ........'},
+  {n:7,  name:'Pembiayaan',      prog:'7. Program Pemenuhan Standar Pembiayaan Pendidikan',              keg:'Kegiatan : .........'},
+  {n:8,  name:'Penilaian',       prog:'8. Program Pemenuhan Standar Penilaian Pendidikan',               keg:'Kegiatan : workshop metode pembelajaran'},
+  {n:9,  name:'Kesiswaan',       prog:'9. Program Kesiswaan',                                            keg:'Kegiatan : ............'},
+  {n:10, name:'Lingkungan',      prog:'10. Program Lingkungan Madrasah (School Environment)',            keg:'Kegiatan : .......'},
+  {n:11, name:'Budaya',          prog:'11. Program Budaya Madrasah (School Culture)',                    keg:'Kegiatan : .....'},
+  {n:12, name:'Unggul',          prog:'12. Program Unggulan Madrasah',                                   keg:'Kegiatan : ......'}
+];
+
+/* ---------- STATE ---------- */
+let state = {pages:{}};
+let admin = false, token = '', cur = 1, uid = 0;
+const dirty = new Set();
+let saving = false, saveTimer = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nid = p => p + Date.now().toString(36) + (uid++).toString(36);
+const fmt = n => (n === '' || n == null || isNaN(n)) ? '' : new Intl.NumberFormat('id-ID',{maximumFractionDigits:2}).format(n);
+function parseNum(t){
+  t = String(t).replace(/[^\d,.\-]/g,'');
+  if(!t) return '';
+  if(t.indexOf(',') > -1) t = t.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g,'');
+  const n = parseFloat(t);
+  return isNaN(n) ? '' : n;
+}
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2600); }
+
+/* ---------- MODEL TABEL ---------- */
+function defaultTable(n){
+  const p = PAGES[n-1];
+  return {
+    id: nid('t'),
+    heads: ['TABEL C','DAFTAR BIAYA SATUAN (UNIT COST) PROGRAM','………….','TAHUN DASAR PENGHITUNGAN : 2019/2020'],
+    cols: [
+      {id:nid('c'), label:'Program/Kegiatan',  role:'uraian', g:'',       no:'1'},
+      {id:nid('c'), label:'Jenis',             role:'jenis',  g:'Satuan', no:'2'},
+      {id:nid('c'), label:'Jml',               role:'jml',    g:'Satuan', no:'3'},
+      {id:nid('c'), label:'Satuan Harga',      role:'harga',  g:'',       no:'4'},
+      {id:nid('c'), label:'Jumlah Biaya (Rp)', role:'jumlah', g:'',       no:'5= 3 X 4'}
+    ],
+    prog: p.prog, keg: p.keg,
+    rows: Array.from({length:13}, () => ({id:nid('r'), c:{}})),
+    lt:'Total Biaya', lb:'Biaya Satuan', bs:'', ket:''
+  };
+}
+const tables = n => state.pages[n] || (state.pages[n] = [defaultTable(n)]);
+const findTable = id => (state.pages[cur] || []).find(t => t.id === id);
+const colRole = (t, r) => t.cols.find(c => c.role === r);
+const isNumRole = r => r === 'jml' || r === 'harga' || r === 'jumlah';
+
+function rowAmount(t, r){
+  const cj = colRole(t,'jml'), ch = colRole(t,'harga'), cs = colRole(t,'jumlah');
+  if(cj && ch && cs){
+    const a = r.c[cj.id], b = r.c[ch.id];
+    if(a === '' || a == null || b === '' || b == null) return '';
+    return Math.round(a * b * 100) / 100;
+  }
+  if(cs){ const v = r.c[cs.id]; return (v === '' || v == null) ? '' : v; }
+  return '';
+}
+const hasCalc = t => !!(colRole(t,'jml') && colRole(t,'harga') && colRole(t,'jumlah'));
+function sumTotal(t){ // SUM kolom Jumlah Biaya
+  let s = 0;
+  t.rows.forEach(r => { const v = rowAmount(t,r); if(v !== '') s += v; });
+  return Math.round(s * 100) / 100;
+}
+
+/* ---------- RENDER ---------- */
+function renderNav(){
+  $('#nav').innerHTML = PAGES.map(p =>
+    `<button data-page="${p.n}" class="${p.n===cur?'on':''}"><b>${p.n}.</b>${esc(p.name)}</button>`).join('');
+}
+
+function renderTable(t){
+  const E = admin ? 'contenteditable="true" spellcheck="false"' : '';
+  const cols = t.cols, n = cols.length;
+  const ci = cols.findIndex(c => c.role === 'jumlah');
+  const calc = hasCalc(t);
+  const tid = `data-t="${t.id}"`;
+
+  // --- header
+  let h1 = '', h2 = '', h3 = '', h4 = '';
+  for(let i = 0; i < n;){
+    const c = cols[i];
+    if(c.g){
+      let j = i; while(j < n && cols[j].g === c.g) j++;
+      h1 += `<th colspan="${j-i}" ${E} ${tid} data-f="grp" data-c="${c.id}">${esc(c.g)}</th>`;
+      for(let k = i; k < j; k++) h2 += `<th ${E} ${tid} data-f="lbl" data-c="${cols[k].id}">${esc(cols[k].label)}</th>`;
+      i = j;
+    } else {
+      h1 += `<th rowspan="2" ${E} ${tid} data-f="lbl" data-c="${c.id}">${esc(c.label)}</th>`;
+      i++;
+    }
+  }
+  cols.forEach(c => {
+    h3 += `<th class="no" ${E} ${tid} data-f="no" data-c="${c.id}">${esc(c.no)}</th>`;
+    h4 += `<th class="act"><button class="mini" data-a="addCol" ${tid} data-c="${c.id}" title="Tambah kolom di sebelah kanan">+ Kolom</button><button class="mini del" data-a="delCol" ${tid} data-c="${c.id}" title="Hapus kolom ini">Hapus</button></th>`;
+  });
+  const ctlH = admin ? `<th class="ctl" rowspan="${admin?4:3}">Aksi</th>` : '';
+  const thead = `<thead><tr>${ctlH}${h1}</tr><tr>${h2}</tr><tr>${h3}</tr>${admin?`<tr>${h4}</tr>`:''}</thead>`;
+
+  // --- body
+  const ctlE = admin ? '<td class="ctl"></td>' : '';
+  let body = `<tr class="prog">${ctlE}<td colspan="${n}" ${E} ${tid} data-f="prog">${esc(t.prog)}</td></tr>`;
+  body += `<tr class="keg">${ctlE}<td colspan="${n}" ${E} ${tid} data-f="keg">${esc(t.keg)}</td></tr>`;
+  t.rows.forEach(r => {
+    const ctl = admin ? `<td class="ctl"><button class="mini" data-a="addRow" ${tid} data-r="${r.id}" title="Tambah baris di bawah baris ini">+</button><button class="mini del" data-a="delRow" ${tid} data-r="${r.id}" title="Hapus baris ini">&times;</button></td>` : '';
+    const tds = cols.map(c => {
+      if(c.role === 'jumlah' && calc) return `<td class="num calc" data-j="${r.id}">${fmt(rowAmount(t,r))}</td>`;
+      const num = isNumRole(c.role), v = r.c[c.id];
+      return `<td class="${num?'num':''}" ${E} ${tid} data-f="cell" data-r="${r.id}" data-c="${c.id}" data-num="${num?1:0}">${num ? fmt(v) : esc(v)}</td>`;
+    }).join('');
+    body += `<tr>${ctl}${tds}</tr>`;
+  });
+
+  // --- total & biaya satuan
+  const trail = ci >= 0 ? n - ci - 1 : 0;
+  const pad = c => c > 0 ? `<td colspan="${c}"></td>` : '';
+  if(ci >= 0){
+    const lab = (txt, f) => ci > 0 ? `<td class="lab" colspan="${ci}" ${E} ${tid} data-f="${f}">${esc(txt)}</td>` : '';
+    body += `<tr class="tot">${ctlE}${lab(t.lt,'lt')}<td class="num" data-total="1">${fmt(sumTotal(t))}</td>${pad(trail)}</tr>`;
+    body += `<tr class="tot">${ctlE}${lab(t.lb,'lb')}<td class="num" ${E} ${tid} data-f="bs">${esc(t.bs)}</td>${pad(trail)}</tr>`;
+  } else {
+    body += `<tr class="tot">${ctlE}<td class="lab" colspan="${n}" ${E} ${tid} data-f="lt">${esc(t.lt)}</td></tr>`;
+    body += `<tr class="tot">${ctlE}<td class="lab" colspan="${n}" ${E} ${tid} data-f="lb">${esc(t.lb)}</td></tr>`;
+  }
+
+  const heads = t.heads.map((h,i) => `<div ${E} ${tid} data-f="head" data-i="${i}">${esc(h)}</div>`).join('');
+  const top = admin ? `<div class="tblhead"><button class="btn ghost small" style="color:var(--danger);border-color:#e3b3af" data-a="delTable" ${tid}>Hapus Tabel</button></div>` : '';
+  return `<section class="tblwrap" data-tbl="${t.id}">${top}<div class="heads">${heads}</div>
+    <div class="scroll"><table class="sheet">${thead}<tbody>${body}</tbody></table></div>
+    <div class="ket"><b>Keterangan :</b><div class="box" ${E} ${tid} data-f="ket">${esc(t.ket)}</div></div></section>`;
+}
+
+function renderMain(){
+  const p = PAGES[cur-1];
+  const list = tables(cur);
+  const tools = admin
+    ? `<button class="btn small" data-a="addTable">+ Tambah Tabel</button><button class="btn ghost small" data-a="saveNow">Simpan sekarang</button>`
+    : '';
+  $('#main').innerHTML = `<div class="bar"><h2>Page ${p.n}: ${esc(p.name)}</h2>${tools}
+      <button class="btn ghost small" data-a="print">Cetak</button><span id="status" class="status"></span></div>` +
+    (list.length ? list.map(renderTable).join('') : `<div class="empty">Belum ada tabel pada page ini.${admin?' Klik <b>+ Tambah Tabel</b>.':''}</div>`);
+}
+
+function renderAll(){
+  renderNav(); renderMain();
+  $('#role').textContent = admin ? 'Admin' : 'Tamu (hanya lihat)';
+  $('#btnOut').textContent = admin ? 'Keluar' : 'Login Admin';
+}
+
+/* ---------- UPDATE TOTAL TANPA RENDER ULANG ---------- */
+function updateTotals(t){
+  const box = document.querySelector(`[data-tbl="${t.id}"]`);
+  if(!box) return;
+  if(hasCalc(t)) t.rows.forEach(r => {
+    const el = box.querySelector(`[data-j="${r.id}"]`);
+    if(el) el.textContent = fmt(rowAmount(t,r));
+  });
+  const tot = box.querySelector('[data-total]');
+  if(tot) tot.textContent = fmt(sumTotal(t));
+}
+
+/* ---------- API & SIMPAN ---------- */
+async function api(action, payload){
+  if(!API_URL) throw new Error('API_URL belum diisi');
+  const body = Object.assign({action}, payload||{});
+  try{
+    const r = await fetch(API_URL, {method:'POST', mode:'cors', credentials:'omit', redirect:'follow',
+      headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
+    return await r.json();
+  }catch(e){
+    // cadangan: aksi kecil dicoba lewat GET (lebih tahan terhadap pembatasan POST)
+    if(action === 'login' || action === 'check' || action === 'logout'){
+      const q = new URLSearchParams(Object.assign({t:Date.now()}, body)).toString();
+      const r2 = await fetch(API_URL + '?' + q, {mode:'cors', credentials:'omit', redirect:'follow'});
+      return await r2.json();
+    }
+    throw e;
+  }
+}
+async function testConn(){
+  const out = $('#loginErr'); out.style.color = 'inherit';
+  if(!API_URL){ out.textContent = 'API_URL di index.html masih kosong.'; return; }
+  let g = 'GAGAL', p = 'GAGAL';
+  try{ const r = await (await fetch(API_URL + '?action=ping&t=' + Date.now(), {credentials:'omit'})).json(); g = r.ok ? 'OK' : 'respon aneh'; }catch(e){ g = 'GAGAL (' + e.message + ')'; }
+  try{ const r = await (await fetch(API_URL, {method:'POST', credentials:'omit', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'ping'})})).json(); p = r.ok ? 'OK' : 'respon aneh'; }catch(e){ p = 'GAGAL (' + e.message + ')'; }
+  out.textContent = 'GET: ' + g + ' | POST: ' + p + (g.startsWith('GAGAL') ? ' — URL /exec belum bisa diakses publik (cek Deploy: Who has access = Anyone, lalu New version).' : '');
+}
+function setStatus(msg, bad){ const s=$('#status'); if(s){ s.textContent=msg; s.className='status'+(bad?' bad':''); } }
+function markDirty(n){
+  dirty.add(n); setStatus('Menunggu simpan…');
+  clearTimeout(saveTimer); saveTimer = setTimeout(flush, 700);
+}
+async function flush(){
+  if(!admin) return;
+  if(saving){ saveTimer = setTimeout(flush, 500); return; }
+  saving = true; setStatus('Menyimpan…');
+  while(dirty.size){
+    const n = [...dirty][0]; dirty.delete(n);
+    try{
+      const r = await api('save', {token, page:n, tables:state.pages[n]});
+      if(!r.ok){
+        if(r.error === 'AUTH'){ saving=false; dirty.clear(); toast('Sesi berakhir, silakan login ulang.'); logout(true); return; }
+        throw new Error(r.error || 'Gagal');
+      }
+    }catch(e){
+      dirty.add(n); saving = false; setStatus('Gagal menyimpan: ' + e.message, true); return;
+    }
+  }
+  saving = false; setStatus('Tersimpan ✓');
+}
+
+async function loadData(){
+  state.pages = {};
+  const banner = $('#banner');
+  if(!API_URL){
+    banner.hidden = false;
+    banner.textContent = 'API_URL belum diisi di index.html — data hanya tampil sebagai contoh dan tidak bisa disimpan.';
+    return;
+  }
+  banner.hidden = true;
+  try{
+    const r = await (await fetch(API_URL + '?action=load&t=' + Date.now())).json();
+    if(r.ok && r.pages) state.pages = r.pages;
+    else throw new Error(r.error || 'Respon tidak valid');
+  }catch(e){
+    banner.hidden = false;
+    banner.textContent = 'Gagal memuat data dari server (' + e.message + '). Menampilkan tabel kosong bawaan.';
+  }
+}
+
+/* ---------- LOGIN / LOGOUT ---------- */
+function showApp(){ $('#login').hidden = true; $('#app').hidden = false; renderAll(); }
+async function enter(asAdmin){
+  admin = asAdmin;
+  $('#main').innerHTML = '<div class="empty">Memuat data…</div>';
+  $('#login').hidden = true; $('#app').hidden = false; renderNav();
+  await loadData();
+  renderAll();
+}
+async function doLogin(){
+  const u = $('#u').value.trim(), p = $('#p').value, err = $('#loginErr');
+  err.textContent = '';
+  if(!u || !p){ err.textContent = 'Isi username dan password.'; return; }
+  if(!API_URL){ err.textContent = 'API_URL belum diisi di index.html.'; return; }
+  const b = $('#btnLogin'); b.disabled = true; b.textContent = 'Memeriksa…';
+  try{
+    const r = await api('login', {username:u, password:p});
+    if(!r.ok){ err.textContent = r.error || 'Login gagal.'; return; }
+    token = r.token; try{ sessionStorage.setItem('bs_token', token); }catch(e){}
+    $('#p').value = '';
+    await enter(true);
+  }catch(e){ err.textContent = 'Tidak dapat terhubung ke server: ' + e.message; }
+  finally{ b.disabled = false; b.textContent = 'Login Admin'; }
+}
+function logout(toLogin){
+  if(admin && token && API_URL){ api('logout',{token}).catch(()=>{}); }
+  admin = false; token = ''; try{ sessionStorage.removeItem('bs_token'); }catch(e){}
+  if(toLogin){ $('#app').hidden = true; $('#login').hidden = false; $('#loginErr').textContent=''; }
+}
+
+$('#btnLogin').onclick = doLogin;
+$('#btnGuest').onclick = () => enter(false);
+$('#btnTest').onclick = testConn;
+$('#p').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
+$('#btnOut').onclick = () => {
+  if(admin){ if(dirty.size) flush(); logout(true); }
+  else { $('#app').hidden = true; $('#login').hidden = false; }
+};
+
+/* ---------- NAVIGASI & AKSI ---------- */
+$('#nav').addEventListener('click', e => {
+  const b = e.target.closest('[data-page]'); if(!b) return;
+  cur = +b.dataset.page; renderNav(); renderMain();
+});
+
+$('#main').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if(!b) return;
+  const a = b.dataset.a, d = b.dataset;
+  if(a === 'print'){ window.print(); return; }
+  if(!admin) return;
+  const list = tables(cur);
+  if(a === 'saveNow'){ markDirty(cur); clearTimeout(saveTimer); flush(); return; }
+  if(a === 'addTable'){ list.push(defaultTable(cur)); }
+  else {
+    const t = findTable(d.t); if(!t) return;
+    if(a === 'delTable'){
+      if(!confirm('Hapus tabel ini beserta seluruh isinya?')) return;
+      list.splice(list.indexOf(t),1);
+    }
+    else if(a === 'addRow'){
+      const i = t.rows.findIndex(r => r.id === d.r);
+      t.rows.splice(i+1, 0, {id:nid('r'), c:{}});
+    }
+    else if(a === 'delRow'){
+      if(t.rows.length <= 1){ toast('Minimal harus ada satu baris.'); return; }
+      if(!confirm('Hapus baris ini?')) return;
+      t.rows.splice(t.rows.findIndex(r => r.id === d.r),1);
+    }
+    else if(a === 'addCol'){
+      const i = t.cols.findIndex(c => c.id === d.c), L = t.cols[i], R = t.cols[i+1];
+      const g = (L.g && R && R.g === L.g) ? L.g : '';   // tetap dalam grup jika disisipkan di tengah grup
+      t.cols.splice(i+1, 0, {id:nid('c'), label:'Kolom Baru', role:'text', g, no:''});
+    }
+    else if(a === 'delCol'){
+      if(t.cols.length <= 1){ toast('Minimal harus ada satu kolom.'); return; }
+      const c = t.cols.find(c => c.id === d.c);
+      if(!confirm(`Hapus kolom "${c.label}" beserta isinya?`)) return;
+      t.cols.splice(t.cols.indexOf(c),1);
+      t.rows.forEach(r => delete r.c[c.id]);
+    }
+  }
+  markDirty(cur); renderMain();
+});
+
+/* ---------- EDIT TEKS ---------- */
+const main = $('#main');
+main.addEventListener('focusin', e => {
+  const el = e.target;
+  if(!admin || !el.dataset || el.dataset.f !== 'cell' || el.dataset.num !== '1') return;
+  const t = findTable(el.dataset.t), r = t && t.rows.find(r => r.id === el.dataset.r);
+  const v = r && r.c[el.dataset.c];
+  el.textContent = (v === '' || v == null) ? '' : String(v).replace('.',',');   // tampilkan angka mentah saat diedit
+});
+main.addEventListener('focusout', e => {
+  const el = e.target;
+  if(!admin || !el.dataset || !el.dataset.f) return;
+  const t = findTable(el.dataset.t); if(!t) return;
+  const d = el.dataset, txt = el.innerText.replace(/\u00a0/g,' ').replace(/\n+$/,'').trim();
+  const before = JSON.stringify(t);
+  switch(d.f){
+    case 'head': t.heads[+d.i] = txt; break;
+    case 'prog': case 'keg': case 'lt': case 'lb': case 'bs': case 'ket': t[d.f] = txt; break;
+    case 'lbl': { const c = t.cols.find(c => c.id === d.c); if(c) c.label = txt; break; }
+    case 'no':  { const c = t.cols.find(c => c.id === d.c); if(c) c.no = txt; break; }
+    case 'grp': {
+      const i = t.cols.findIndex(c => c.id === d.c), g = t.cols[i].g;
+      for(let k = i; k < t.cols.length && t.cols[k].g === g; k++) t.cols[k].g = txt;
+      if(!txt) renderMain();
+      break;
+    }
+    case 'cell': {
+      const r = t.rows.find(r => r.id === d.r), num = d.num === '1';
+      if(r){ r.c[d.c] = num ? parseNum(txt) : txt; if(num) el.textContent = fmt(r.c[d.c]); }
+      updateTotals(t);
+      break;
+    }
+  }
+  if(JSON.stringify(t) !== before) markDirty(cur);
+});
+main.addEventListener('keydown', e => {
+  const el = e.target;
+  if(e.key === 'Enter' && el.isContentEditable && el.dataset.f !== 'ket'){ e.preventDefault(); el.blur(); }
+});
+main.addEventListener('paste', e => {
+  if(!e.target.isContentEditable) return;
+  e.preventDefault();
+  const txt = (e.clipboardData || window.clipboardData).getData('text/plain');
+  document.execCommand('insertText', false, txt);
+});
+
+/* ---------- MULAI ---------- */
+(function init(){
+  renderNav();
+  let saved = '';
+  try{ saved = sessionStorage.getItem('bs_token') || ''; }catch(e){}
+  if(saved && API_URL){                                   // lanjutkan sesi admin setelah refresh
+    api('check', {token:saved}).then(r => {
+      if(r.ok){ token = saved; enter(true); }
+      else { try{ sessionStorage.removeItem('bs_token'); }catch(e){} }
+    }).catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
