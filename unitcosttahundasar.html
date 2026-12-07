@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar Biaya Satuan (Unit Cost) Program</title>
+<style>
+:root{
+  --bg:#f3f6f9; --card:#ffffff; --ink:#1b2733; --muted:#5d6b7a; --line:#9fb0c0;
+  --brand:#0f5c70; --brand2:#0b4656; --head:#e3edf3; --accent:#e9f4ee; --danger:#b3261e; --warn:#fff6dd;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+
+/* ---------- LOGIN ---------- */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{width:100%;max-width:400px;background:var(--card);border-radius:14px;padding:28px 26px;box-shadow:0 10px 40px rgba(15,92,112,.15);border-top:5px solid var(--brand)}
+.login-card h1{font-size:20px;margin:0 0 4px;color:var(--brand2)}
+.login-card p{margin:0 0 18px;color:var(--muted)}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:13px}
+input[type=text],input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit}
+input:focus{outline:2px solid var(--brand);outline-offset:1px}
+.btn{border:1px solid var(--brand);background:var(--brand);color:#fff;padding:9px 16px;border-radius:8px;font-weight:600}
+.btn:hover{background:var(--brand2)}
+.btn.ghost{background:#fff;color:var(--brand)}
+.btn.ghost:hover{background:var(--accent)}
+.btn.small{padding:6px 11px;font-size:13px}
+.btn.block{width:100%;margin-top:16px}
+.err{color:var(--danger);min-height:20px;margin-top:10px;font-size:13px}
+.divider{text-align:center;color:var(--muted);margin:14px 0 0;font-size:12px}
+
+/* ---------- APP ---------- */
+header.top{background:var(--brand);color:#fff;padding:12px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header.top h1{font-size:17px;margin:0;flex:1;min-width:200px}
+.role{background:rgba(255,255,255,.18);padding:3px 10px;border-radius:99px;font-size:12px}
+header.top .btn{background:#fff;color:var(--brand);border-color:#fff}
+.banner{background:var(--warn);border-bottom:1px solid #ecd58a;padding:9px 20px;font-size:13px}
+nav.pages{display:flex;flex-wrap:wrap;gap:6px;padding:12px 20px;background:#fff;border-bottom:1px solid #d5dee6}
+nav.pages button{border:1px solid #c5d3de;background:#f7fafc;border-radius:8px;padding:6px 11px;color:var(--ink)}
+nav.pages button b{color:var(--brand);margin-right:4px}
+nav.pages button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+nav.pages button.on b{color:#cfeaf2}
+main{padding:18px 20px 60px;max-width:1500px;margin:0 auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.bar h2{margin:0;font-size:18px;flex:1;min-width:180px}
+.status{font-size:12px;color:var(--muted)}
+.status.bad{color:var(--danger);font-weight:600}
+.empty{background:#fff;border:1px dashed var(--line);padding:30px;text-align:center;border-radius:10px;color:var(--muted)}
+
+/* ---------- TABEL ---------- */
+.tblwrap{background:var(--card);border-radius:12px;padding:16px 16px 18px;margin-bottom:26px;box-shadow:0 2px 10px rgba(20,40,60,.07)}
+.tblhead{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.heads{text-align:center;font-weight:700;margin-bottom:10px}
+.heads div{padding:1px 4px;min-height:20px}
+.scroll{overflow-x:auto;border-radius:6px}
+table.sheet{border-collapse:collapse;table-layout:fixed;background:#fff}
+.sheet th,.sheet td{border:1px solid var(--line);padding:6px 8px;vertical-align:middle;overflow-wrap:anywhere;position:relative}
+.sheet thead th{background:var(--hc,var(--head));color:var(--hct,var(--ink));text-align:center;font-weight:700}
+.sheet thead th.no{background:#f4f8fb;font-weight:600;font-size:12px;color:var(--muted)}
+.sheet thead th.lb{padding:0}
+.sheet thead th.lb>div{padding:6px 10px 6px 8px;min-height:30px}
+.sheet td.num{text-align:right;font-variant-numeric:tabular-nums}
+.sheet td.calc{background:#f7faf8}
+.sheet td.fx{background:#f1f7ff}
+.sheet td.calc:focus,.sheet td.fx:focus{background:#fff}
+.rn{display:inline-block;min-width:16px;font-size:11px;color:var(--muted);font-weight:700;margin-right:2px}
+.cl{color:var(--brand);margin-right:2px}
+.rz{position:absolute;top:0;right:-4px;width:9px;height:100%;cursor:col-resize;z-index:3;touch-action:none}
+.rz:hover,.rz.on{background:rgba(15,92,112,.35)}
+.clr{display:inline-flex;align-items:center;gap:6px;font-size:12px;margin:0 10px 0 0;font-weight:600}
+.clr input{width:34px;height:24px;padding:0;border:1px solid var(--line);border-radius:4px;background:#fff}
+.help{background:#fff;border:1px solid #cfdbe4;border-radius:8px;padding:8px 14px;margin-bottom:14px;font-size:13px}
+.help summary{cursor:pointer;font-weight:600;color:var(--brand)}
+.help code{background:#eef3f7;padding:1px 5px;border-radius:4px}
+.help ul{margin:6px 0 2px;padding-left:20px}
+.sheet tr.prog td{background:var(--accent);font-weight:700}
+.sheet tr.keg td{font-weight:600}
+.sheet tr.tot td{background:var(--hc,var(--head));color:var(--hct,var(--ink));font-weight:700}
+.sheet tr.tot td.lab{text-align:center}
+.sheet td.ctl,.sheet th.ctl{background:#fafbfc;text-align:center;white-space:nowrap;padding:3px}
+.sheet tr.tot td.ctl,.sheet tr.prog td.ctl,.sheet tr.keg td.ctl{background:#fafbfc}
+.sheet thead th.act,.sheet thead th.ctl{background:#fafbfc;color:var(--ink);font-weight:600}
+.sheet th.act{padding:3px 2px;white-space:nowrap;overflow:hidden}
+.mini{border:1px solid #b9c7d3;background:#fff;border-radius:5px;padding:1px 6px;font-size:12px;line-height:1.5;margin:1px}
+.mini:hover{background:var(--accent)}
+.mini.del{color:var(--danger);border-color:#e3b3af}
+.mini.del:hover{background:#fdeceb}
+[contenteditable="true"]{cursor:text}
+[contenteditable="true"]:hover{background:#fffbe8}
+[contenteditable="true"]:focus{outline:2px solid var(--brand);outline-offset:-2px;background:#fff}
+.ket{margin-top:12px}
+.ket .box{min-height:46px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;white-space:pre-wrap}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90vw}
+#toast.show{opacity:.95}
+
+@media print{
+  header.top,nav.pages,.bar .btn,.status,.banner,.tblhead,.ctl,.act,#toast{display:none!important}
+  body{background:#fff}
+  main{padding:0}
+  .rz,.help{display:none!important}
+  .tblwrap{box-shadow:none;padding:0;break-inside:avoid;page-break-after:always}
+  .scroll{overflow:visible}
+  table.sheet{font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="login" class="login">
+  <div class="login-card">
+    <h1>Daftar Biaya Satuan (Unit Cost)</h1>
+    <p>Silakan login sebagai admin untuk mengelola tabel, atau masuk sebagai tamu untuk melihat saja.</p>
+    <label for="u">Username</label>
+    <input id="u" type="text" autocomplete="username">
+    <label for="p">Password</label>
+    <input id="p" type="password" autocomplete="current-password">
+    <button id="btnLogin" class="btn block">Login Admin</button>
+    <div class="divider">atau</div>
+    <button id="btnGuest" class="btn ghost block" style="margin-top:8px">Lihat Tabel (tanpa login)</button>
+    <div id="loginErr" class="err" role="alert"></div>
+    <button id="btnTest" class="btn ghost small" style="margin-top:6px">Tes koneksi</button>
+  </div>
+</section>
+
+<!-- ================= APLIKASI ================= -->
+<div id="app" hidden>
+  <header class="top">
+    <h1>Daftar Biaya Satuan (Unit Cost) Program</h1>
+    <span id="role" class="role"></span>
+    <button id="btnOut" class="btn small"></button>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <nav id="nav" class="pages"></nav>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   PENGATURAN
+   Tempel URL Web App Google Apps Script (yang berakhiran /exec) di bawah.
+   ===================================================================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbz8RcoJ4lGsJUptXcemRFA9bBXC7PlbSSd65OxQcIfwk7d87VZR8W4etT7C5vpoLPA6Ew/exec';
+
+/* ---------- 12 PAGE ---------- */
+const PAGES = [
+  {n:1,  name:'Standar Isi',     prog:'1. Program Pemenuhan Standar Isi (Kurikulum)',                    keg:'Kegiatan : ..........'},
+  {n:2,  name:'Standar Proses',  prog:'2. Program Pemenuhan Standar Proses',                             keg:'Kegiatan : ..............'},
+  {n:3,  name:'SKL',             prog:'3. Program Pemenuhan Standar Kompetensi Lulusan',                 keg:'Kegiatan : ............'},
+  {n:4,  name:'Tendik',          prog:'4. Program Pemenuhan Standar Pendidik dan Tenaga Kependidikan',   keg:'Kegiatan : ...........'},
+  {n:5,  name:'Sarpras',         prog:'5. Program Pemenuhan Standar Sarana dan Prasarana Pendidikan',    keg:'Kegiatan : ........'},
+  {n:6,  name:'Pengelolaan',     prog:'6. Program Pemenuhan Standar Pengelolaan pendidikan',             keg:'Kegiatan : ........'},
+  {n:7,  name:'Pembiayaan',      prog:'7. Program Pemenuhan Standar Pembiayaan Pendidikan',              keg:'Kegiatan : .........'},
+  {n:8,  name:'Penilaian',       prog:'8. Program Pemenuhan Standar Penilaian Pendidikan',               keg:'Kegiatan : workshop metode pembelajaran'},
+  {n:9,  name:'Kesiswaan',       prog:'9. Program Kesiswaan',                                            keg:'Kegiatan : ............'},
+  {n:10, name:'Lingkungan',      prog:'10. Program Lingkungan Madrasah (School Environment)',            keg:'Kegiatan : .......'},
+  {n:11, name:'Budaya',          prog:'11. Program Budaya Madrasah (School Culture)',                    keg:'Kegiatan : .....'},
+  {n:12, name:'Unggul',          prog:'12. Program Unggulan Madrasah',                                   keg:'Kegiatan : ......'}
+];
+
+/* ---------- STATE ---------- */
+let state = {pages:{}};
+let admin = false, token = '', cur = 1, uid = 0;
+const dirty = new Set();
+let saving = false, saveTimer = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nid = p => p + Date.now().toString(36) + (uid++).toString(36);
+const fmt = n => (n === '' || n == null || isNaN(n)) ? '' : new Intl.NumberFormat('id-ID',{maximumFractionDigits:2}).format(n);
+function parseNum(t){
+  t = String(t).replace(/[^\d,.\-]/g,'');
+  if(!t) return '';
+  if(t.indexOf(',') > -1) t = t.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g,'');
+  const n = parseFloat(t);
+  return isNaN(n) ? '' : n;
+}
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2600); }
+
+/* ---------- MODEL TABEL ---------- */
+function defaultTable(n){
+  const p = PAGES[n-1];
+  return {
+    id: nid('t'),
+    heads: ['TABEL C','DAFTAR BIAYA SATUAN (UNIT COST) PROGRAM','………….','TAHUN DASAR PENGHITUNGAN : 2019/2020'],
+    cols: [
+      {id:nid('c'), label:'Program/Kegiatan',  role:'uraian', g:'',       no:'1'},
+      {id:nid('c'), label:'Jenis',             role:'jenis',  g:'Satuan', no:'2'},
+      {id:nid('c'), label:'Jml',               role:'jml',    g:'Satuan', no:'3'},
+      {id:nid('c'), label:'Satuan Harga',      role:'harga',  g:'',       no:'4'},
+      {id:nid('c'), label:'Jumlah Biaya (Rp)', role:'jumlah', g:'',       no:'5= 3 X 4'}
+    ],
+    prog: p.prog, keg: p.keg,
+    rows: Array.from({length:13}, () => ({id:nid('r'), c:{}})),
+    lt:'Total Biaya', lb:'Biaya Satuan', bs:'', ket:''
+  };
+}
+const tables = n => state.pages[n] || (state.pages[n] = [defaultTable(n)]);
+const findTable = id => (state.pages[cur] || []).find(t => t.id === id);
+const colRole = (t, r) => t.cols.find(c => c.role === r);
+const isNumRole = r => r === 'jml' || r === 'harga' || r === 'jumlah';
+
+const CTLW = 84;
+const DEFW = {uraian:320, jenis:110, jml:90, harga:140, jumlah:170, text:140};
+const colW = c => Math.max(40, Math.min(900, +c.w || DEFW[c.role] || 140));
+const hasCalc = t => !!(colRole(t,'jml') && colRole(t,'harga') && colRole(t,'jumlah'));
+const round2 = x => Math.round(x * 100) / 100;
+const isFx = v => typeof v === 'string' && v.charAt(0) === '=';
+
+/* ====== MESIN RUMUS EXCEL ======
+   Kolom = A,B,C… (urut kolom tabel), baris = 1,2,3… (urut baris data).            */
+class FErr extends Error { constructor(m){ super(m); this.msg = m; } }
+function colLetter(i){ let s = '', n = i + 1; while(n > 0){ const m = (n-1) % 26; s = String.fromCharCode(65+m) + s; n = Math.floor((n-1)/26); } return s; }
+function letterIdx(L){ let n = 0; for(const ch of L) n = n*26 + (ch.charCodeAt(0)-64); return n - 1; }
+
+function tokenize(src){
+  const out = []; let i = 0;
+  while(i < src.length){
+    const ch = src[i], rest = src.slice(i);
+    if(/\s/.test(ch)){ i++; continue; }
+    if(rest.startsWith('#REF!')) throw new FErr('#REF!');
+    if(ch === '"'){ const j = src.indexOf('"', i+1); if(j < 0) throw new FErr('#VALUE!'); out.push({k:'str', v:src.slice(i+1,j)}); i = j+1; continue; }
+    let m;
+    if((m = /^(\d+(\.\d+)?|\.\d+)/.exec(rest))){ out.push({k:'num', v:parseFloat(m[0])}); i += m[0].length; continue; }
+    if((m = /^\$?[A-Za-z]{1,3}\$?\d+(?![A-Za-z0-9_(])/.exec(rest))){ out.push({k:'ref', v:m[0].replace(/\$/g,'').toUpperCase()}); i += m[0].length; continue; }
+    if((m = /^[A-Za-z_][A-Za-z_0-9.]*/.exec(rest))){ out.push({k:'id', v:m[0].toUpperCase()}); i += m[0].length; continue; }
+    if((m = /^(<>|<=|>=)/.exec(rest))){ out.push({k:'op', v:m[0]}); i += 2; continue; }
+    if('+-*/^(),;:&=<>%'.indexOf(ch) > -1){ out.push({k:'op', v:ch}); i++; continue; }
+    throw new FErr('#NAME?');
+  }
+  return out;
+}
+function parseF(src){
+  const T = tokenize(src); let p = 0;
+  const isOp = v => T[p] && T[p].k === 'op' && T[p].v === v;
+  const isOneOf = a => T[p] && T[p].k === 'op' && a.indexOf(T[p].v) > -1;
+  function cmp(){ let a = cat(); while(isOneOf(['=','<>','<','>','<=','>='])){ const op = T[p++].v; a = {t:'bin', op, a, b:cat()}; } return a; }
+  function cat(){ let a = add(); while(isOp('&')){ p++; a = {t:'bin', op:'&', a, b:add()}; } return a; }
+  function add(){ let a = mul(); while(isOneOf(['+','-'])){ const op = T[p++].v; a = {t:'bin', op, a, b:mul()}; } return a; }
+  function mul(){ let a = pow(); while(isOneOf(['*','/'])){ const op = T[p++].v; a = {t:'bin', op, a, b:pow()}; } return a; }
+  function pow(){ let a = unary(); while(isOp('^')){ p++; a = {t:'bin', op:'^', a, b:unary()}; } return a; }
+  function unary(){ if(isOp('-')){ p++; return {t:'neg', a:unary()}; } if(isOp('+')){ p++; return unary(); } return post(); }
+  function post(){ let a = prim(); while(isOp('%')){ p++; a = {t:'pct', a}; } return a; }
+  function prim(){
+    const tk = T[p++]; if(!tk) throw new FErr('#VALUE!');
+    if(tk.k === 'num') return {t:'num', v:tk.v};
+    if(tk.k === 'str') return {t:'str', v:tk.v};
+    if(tk.k === 'op' && tk.v === '('){ const e = cmp(); if(!isOp(')')) throw new FErr('#VALUE!'); p++; return e; }
+    if(tk.k === 'ref'){
+      if(isOp(':')){ p++; const t2 = T[p++]; if(!t2 || t2.k !== 'ref') throw new FErr('#VALUE!'); return {t:'range', a:tk.v, b:t2.v}; }
+      return {t:'ref', a:tk.v};
+    }
+    if(tk.k === 'id'){
+      if(isOp('(')){
+        p++; const args = [];
+        if(isOp(')')) p++;
+        else for(;;){ args.push(cmp()); if(isOneOf([',',';'])){ p++; continue; } if(isOp(')')){ p++; break; } throw new FErr('#VALUE!'); }
+        return {t:'fn', n:tk.v, args};
+      }
+      if(tk.v === 'TOTAL') return {t:'total'};
+      if(tk.v === 'TRUE') return {t:'bool', v:true};
+      if(tk.v === 'FALSE') return {t:'bool', v:false};
+    }
+    throw new FErr('#NAME?');
+  }
+  const ast = cmp(); if(p < T.length) throw new FErr('#VALUE!'); return ast;
+}
+const addr = a => { const m = /^([A-Z]+)(\d+)$/.exec(a); return {c:letterIdx(m[1]), r:+m[2]}; };
+function toNum(v){
+  if(v === '' || v == null) return 0;
+  if(typeof v === 'number') return v;
+  if(typeof v === 'boolean') return v ? 1 : 0;
+  const n = parseNum(v); if(n === '' ) throw new FErr('#VALUE!'); return n;
+}
+function flat(vals){ const o = []; vals.forEach(v => Array.isArray(v) ? v.forEach(x => o.push(x)) : o.push(v)); return o; }
+function nums(args){ // angka dari argumen: rentang hanya angka; argumen langsung dikonversi
+  const o = [];
+  args.forEach(v => { if(Array.isArray(v)) v.forEach(x => { if(typeof x === 'number') o.push(x); }); else if(v !== '') o.push(toNum(v)); });
+  return o;
+}
+function xround(x, d, mode){
+  const f = Math.pow(10, d), y = Math.abs(x) * f + 1e-9;
+  const r = mode === 'up' ? Math.ceil(y - 2e-9) : mode === 'down' ? Math.floor(y) : Math.round(y);
+  return Math.sign(x) * r / f;
+}
+const FN = {
+  SUM:a=>nums(a).reduce((s,x)=>s+x,0), JUMLAH:a=>FN.SUM(a),
+  AVERAGE:a=>{ const n = nums(a); if(!n.length) throw new FErr('#DIV/0!'); return n.reduce((s,x)=>s+x,0)/n.length; }, RATA2:a=>FN.AVERAGE(a),
+  MIN:a=>{ const n = nums(a); return n.length ? Math.min(...n) : 0; },
+  MAX:a=>{ const n = nums(a); return n.length ? Math.max(...n) : 0; }, MAKS:a=>FN.MAX(a),
+  COUNT:a=>nums(a).length, HITUNG:a=>FN.COUNT(a),
+  PRODUCT:a=>nums(a).reduce((s,x)=>s*x,1),
+  ABS:a=>Math.abs(toNum(a[0])), INT:a=>Math.floor(toNum(a[0])),
+  SQRT:a=>{ const x = toNum(a[0]); if(x < 0) throw new FErr('#NUM!'); return Math.sqrt(x); },
+  MOD:a=>{ const d = toNum(a[1]); if(d === 0) throw new FErr('#DIV/0!'); const x = toNum(a[0]); return x - d*Math.floor(x/d); },
+  ROUND:a=>xround(toNum(a[0]), a.length > 1 ? toNum(a[1]) : 0), BULATKAN:a=>FN.ROUND(a),
+  ROUNDUP:a=>xround(toNum(a[0]), a.length > 1 ? toNum(a[1]) : 0, 'up'),
+  ROUNDDOWN:a=>xround(toNum(a[0]), a.length > 1 ? toNum(a[1]) : 0, 'down')
+};
+function truthy(v){ return typeof v === 'boolean' ? v : (typeof v === 'number' ? v !== 0 : (v !== '' && v != null)); }
+function evalNode(t, n, stack){
+  const ev = x => evalNode(t, x, stack);
+  switch(n.t){
+    case 'num': case 'str': case 'bool': return n.v;
+    case 'ref': {
+      const {c, r} = addr(n.a);
+      if(c >= t.cols.length || r < 1 || r > t.rows.length) throw new FErr('#REF!');
+      return cellValue(t, r-1, c, stack);
+    }
+    case 'range': {
+      const A = addr(n.a), B = addr(n.b), out = [];
+      const c1 = Math.min(A.c,B.c), c2 = Math.max(A.c,B.c), r1 = Math.min(A.r,B.r), r2 = Math.max(A.r,B.r);
+      if(c2 >= t.cols.length || r1 < 1 || r2 > t.rows.length) throw new FErr('#REF!');
+      for(let r = r1; r <= r2; r++) for(let c = c1; c <= c2; c++) out.push(cellValue(t, r-1, c, stack));
+      return out;
+    }
+    case 'total': return sumTotal(t, stack);
+    case 'neg': return -toNum(ev(n.a));
+    case 'pct': return toNum(ev(n.a)) / 100;
+    case 'bin': {
+      const a = ev(n.a), b = ev(n.b);
+      if(Array.isArray(a) || Array.isArray(b)) throw new FErr('#VALUE!');
+      switch(n.op){
+        case '+': return toNum(a) + toNum(b);
+        case '-': return toNum(a) - toNum(b);
+        case '*': return toNum(a) * toNum(b);
+        case '/': { const d = toNum(b); if(d === 0) throw new FErr('#DIV/0!'); return toNum(a) / d; }
+        case '^': return Math.pow(toNum(a), toNum(b));
+        case '&': return String(a) + String(b);
+        default: {
+          const num = (typeof a === 'number' || a === '') && (typeof b === 'number' || b === '');
+          const x = num ? toNum(a) : String(a).toLowerCase(), y = num ? toNum(b) : String(b).toLowerCase();
+          switch(n.op){ case '=': return x === y; case '<>': return x !== y; case '<': return x < y; case '>': return x > y; case '<=': return x <= y; default: return x >= y; }
+        }
+      }
+    }
+    case 'fn': {
+      if(n.n === 'IF' || n.n === 'JIKA'){
+        if(n.args.length < 2) throw new FErr('#VALUE!');
+        if(truthy(ev(n.args[0]))) return ev(n.args[1]);
+        return n.args.length > 2 ? ev(n.args[2]) : false;
+      }
+      const f = FN[n.n]; if(!f) throw new FErr('#NAME?');
+      const r = f(n.args.map(ev));
+      if(typeof r === 'number' && !isFinite(r)) throw new FErr('#NUM!');
+      return r;
+    }
+  }
+  throw new FErr('#VALUE!');
+}
+function evalFormula(t, src, stack){
+  const v = evalNode(t, parseF(src), stack);
+  if(Array.isArray(v)) throw new FErr('#VALUE!');
+  return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v;
+}
+
+/* nilai sel (angka/teks); melempar FErr bila error */
+function cellValue(t, ri, ci, stack){
+  const r = t.rows[ri], c = t.cols[ci], key = ri + ',' + ci;
+  const raw = r.c[c.id];
+  if(stack.has(key)) throw new FErr('#CIRC!');
+  if(isFx(raw)){
+    stack.add(key);
+    try{ return evalFormula(t, raw.slice(1), stack); } finally { stack.delete(key); }
+  }
+  if(c.role === 'jumlah' && (raw === '' || raw == null) && hasCalc(t)){   // otomatis Jml x Satuan Harga
+    const cj = t.cols.findIndex(x => x.role === 'jml'), ch = t.cols.findIndex(x => x.role === 'harga');
+    stack.add(key);
+    try{
+      const a = cellValue(t, ri, cj, stack), b = cellValue(t, ri, ch, stack);
+      if(a === '' || b === '') return '';
+      return round2(toNum(a) * toNum(b));
+    } finally { stack.delete(key); }
+  }
+  if(raw === '' || raw == null) return '';
+  if(typeof raw === 'number') return raw;
+  if(/^-?[\d.,]+$/.test(String(raw).trim())){ const n = parseNum(raw); if(n !== '') return n; }
+  return String(raw);
+}
+function sumTotal(t, stack){
+  stack = stack || new Set();
+  if(stack.has('T')) throw new FErr('#CIRC!');
+  const ci = t.cols.findIndex(c => c.role === 'jumlah'); if(ci < 0) return 0;
+  stack.add('T');
+  try{
+    let s = 0;
+    t.rows.forEach((r, ri) => { const v = cellValue(t, ri, ci, stack); if(typeof v === 'number') s += v; });
+    return round2(s);
+  } finally { stack.delete('T'); }
+}
+const fmtV = v => typeof v === 'number' ? fmt(v) : (typeof v === 'boolean' ? (v ? 'TRUE' : 'FALSE') : String(v == null ? '' : v));
+function safe(fn){ try{ return fn(); }catch(e){ if(e instanceof FErr) return e.msg; throw e; } }
+function disp(t, ri, ci){   // teks yang tampil di sel
+  const c = t.cols[ci], raw = t.rows[ri].c[c.id];
+  if(isFx(raw) || (c.role === 'jumlah' && hasCalc(t) && (raw === '' || raw == null))) return safe(() => fmtV(cellValue(t, ri, ci, new Set())));
+  if(isNumRole(c.role)) return fmt(raw);
+  return raw == null ? '' : String(raw);
+}
+const dispTotal = t => safe(() => fmt(sumTotal(t)));
+const dispBs = t => isFx(t.bs) ? safe(() => fmtV(evalFormula(t, t.bs.slice(1), new Set()))) : (t.bs || '');
+
+/* geser alamat sel di rumus saat baris/kolom disisipkan atau dihapus */
+function shiftFormula(f, kind, pos, delta){
+  return f.split(/("[^"]*")/).map((part, i) => i % 2 ? part :
+    part.replace(/(?<![A-Za-z0-9_$])(\$?)([A-Za-z]{1,3})(\$?)(\d+)(?![A-Za-z0-9_(])/g, (m, d1, L, d2, N) => {
+      let col = letterIdx(L.toUpperCase()) + 1, row = +N;
+      const v = kind === 'row' ? row : col;
+      let nv = v;
+      if(delta > 0){ if(v >= pos) nv = v + delta; }
+      else { if(v === pos) return '#REF!'; if(v > pos) nv = v + delta; }
+      if(kind === 'row') row = nv; else col = nv;
+      return d1 + colLetter(col - 1) + d2 + row;
+    })).join('');
+}
+function shiftAll(t, kind, pos, delta){
+  t.rows.forEach(r => Object.keys(r.c).forEach(k => { if(isFx(r.c[k])) r.c[k] = shiftFormula(r.c[k], kind, pos, delta); }));
+  if(isFx(t.bs)) t.bs = shiftFormula(t.bs, kind, pos, delta);
+}
+function contrast(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if(!m) return '#1b2733';
+  const n = parseInt(m[1], 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return (0.299*r + 0.587*g + 0.114*b) > 150 ? '#1b2733' : '#ffffff';
+}
+
+/* ---------- RENDER ---------- */
+function renderNav(){
+  $('#nav').innerHTML = PAGES.map(p =>
+    `<button data-page="${p.n}" class="${p.n===cur?'on':''}"><b>${p.n}.</b>${esc(p.name)}</button>`).join('');
+}
+
+function renderTable(t){
+  const E = admin ? 'contenteditable="true" spellcheck="false"' : '';
+  const cols = t.cols, n = cols.length;
+  const ci = cols.findIndex(c => c.role === 'jumlah');
+  const tid = `data-t="${t.id}"`;
+  const widthTotal = cols.reduce((s, c) => s + colW(c), 0) + (admin ? CTLW : 0);
+  const cg = `<colgroup>${admin ? `<col style="width:${CTLW}px">` : ''}${cols.map(c => `<col data-cg="${c.id}" style="width:${colW(c)}px">`).join('')}</colgroup>`;
+
+  // --- header
+  const lblTh = (c, rs) => `<th class="lb"${rs ? ' rowspan="2"' : ''}><div ${E} ${tid} data-f="lbl" data-c="${c.id}">${esc(c.label)}</div>${admin ? `<span class="rz" ${tid} data-rz="${c.id}" title="Tarik untuk mengubah lebar kolom"></span>` : ''}</th>`;
+  let h1 = '', h2 = '', h3 = '', h4 = '';
+  for(let i = 0; i < n;){
+    const c = cols[i];
+    if(c.g){
+      let j = i; while(j < n && cols[j].g === c.g) j++;
+      h1 += `<th colspan="${j-i}" ${E} ${tid} data-f="grp" data-c="${c.id}">${esc(c.g)}</th>`;
+      for(let k = i; k < j; k++) h2 += lblTh(cols[k], false);
+      i = j;
+    } else { h1 += lblTh(c, true); i++; }
+  }
+  cols.forEach((c, k) => {
+    h3 += `<th class="no" ${E} ${tid} data-f="no" data-c="${c.id}">${esc(c.no)}</th>`;
+    h4 += `<th class="act"><b class="cl" title="Huruf kolom untuk rumus">${colLetter(k)}</b><button class="mini" data-a="addCol" ${tid} data-c="${c.id}" title="Tambah kolom di sebelah kanan">+</button><button class="mini del" data-a="delCol" ${tid} data-c="${c.id}" title="Hapus kolom ini">&times;</button></th>`;
+  });
+  const ctlH = admin ? `<th class="ctl" rowspan="4">Aksi</th>` : '';
+  const thead = `<thead><tr>${ctlH}${h1}</tr><tr>${h2}</tr><tr>${h3}</tr>${admin ? `<tr>${h4}</tr>` : ''}</thead>`;
+
+  // --- body
+  const ctlE = admin ? '<td class="ctl"></td>' : '';
+  let body = `<tr class="prog">${ctlE}<td colspan="${n}" ${E} ${tid} data-f="prog">${esc(t.prog)}</td></tr>`;
+  body += `<tr class="keg">${ctlE}<td colspan="${n}" ${E} ${tid} data-f="keg">${esc(t.keg)}</td></tr>`;
+  t.rows.forEach((r, ri) => {
+    const ctl = admin ? `<td class="ctl"><span class="rn" title="Nomor baris untuk rumus">${ri+1}</span><button class="mini" data-a="addRow" ${tid} data-r="${r.id}" title="Tambah baris di bawah baris ini">+</button><button class="mini del" data-a="delRow" ${tid} data-r="${r.id}" title="Hapus baris ini">&times;</button></td>` : '';
+    const tds = cols.map((c, k) => {
+      const raw = r.c[c.id], fx = isFx(raw);
+      const auto = c.role === 'jumlah' && hasCalc(t) && (raw === '' || raw == null);
+      const cls = (isNumRole(c.role) ? 'num ' : '') + (fx ? 'fx ' : '') + (auto ? 'calc' : '');
+      return `<td class="${cls.trim()}" ${E} ${tid} data-f="cell" data-r="${r.id}" data-c="${c.id}" data-num="${isNumRole(c.role)?1:0}"${fx ? ` title="${esc(raw)}"` : ''}>${esc(disp(t, ri, k))}</td>`;
+    }).join('');
+    body += `<tr>${ctl}${tds}</tr>`;
+  });
+
+  // --- total & biaya satuan
+  const trail = ci >= 0 ? n - ci - 1 : 0;
+  const pad = c => c > 0 ? `<td colspan="${c}"></td>` : '';
+  if(ci >= 0){
+    const lab = (txt, f) => ci > 0 ? `<td class="lab" colspan="${ci}" ${E} ${tid} data-f="${f}">${esc(txt)}</td>` : '';
+    body += `<tr class="tot">${ctlE}${lab(t.lt,'lt')}<td class="num" data-total="1">${esc(dispTotal(t))}</td>${pad(trail)}</tr>`;
+    body += `<tr class="tot">${ctlE}${lab(t.lb,'lb')}<td class="num" ${E} ${tid} data-f="bs">${esc(dispBs(t))}</td>${pad(trail)}</tr>`;
+  } else {
+    body += `<tr class="tot">${ctlE}<td class="lab" colspan="${n}" ${E} ${tid} data-f="lt">${esc(t.lt)}</td></tr>`;
+    body += `<tr class="tot">${ctlE}<td class="lab" colspan="${n}" ${E} ${tid} data-f="lb">${esc(t.lb)}</td></tr>`;
+  }
+
+  const heads = t.heads.map((h,i) => `<div ${E} ${tid} data-f="head" data-i="${i}">${esc(h)}</div>`).join('');
+  const top = admin ? `<div class="tblhead"><label class="clr">Warna header <input type="color" data-color ${tid} value="${esc(t.hc || '#e3edf3')}"></label><button class="mini" data-a="resetColor" ${tid}>Reset warna</button><button class="btn ghost small" style="color:var(--danger);border-color:#e3b3af" data-a="delTable" ${tid}>Hapus Tabel</button></div>` : '';
+  const vars = t.hc ? ` style="--hc:${esc(t.hc)};--hct:${contrast(t.hc)}"` : '';
+  return `<section class="tblwrap" data-tbl="${t.id}"${vars}>${top}<div class="heads">${heads}</div>
+    <div class="scroll"><table class="sheet" style="width:${widthTotal}px">${cg}${thead}<tbody>${body}</tbody></table></div>
+    <div class="ket"><b>Keterangan :</b><div class="box" ${E} ${tid} data-f="ket">${esc(t.ket)}</div></div></section>`;
+}
+
+function renderMain(){
+  const p = PAGES[cur-1];
+  const list = tables(cur);
+  const tools = admin
+    ? `<button class="btn small" data-a="addTable">+ Tambah Tabel</button><button class="btn ghost small" data-a="saveNow">Simpan sekarang</button>`
+    : '';
+  const help = admin ? `<details class="help"><summary>Bantuan rumus Excel &amp; ukuran kolom</summary>
+    <ul>
+      <li>Ketik rumus diawali <code>=</code> pada sel mana pun. Kolom bernama huruf <b>A, B, C…</b> (tampil di baris Aksi di bawah header), baris bernama angka <b>1, 2, 3…</b> (tampil di kolom Aksi).</li>
+      <li>Contoh: <code>=C1*D1</code> &nbsp; <code>=SUM(E1:E13)</code> &nbsp; <code>=E1*10%</code> &nbsp; <code>=IF(C1&gt;5;D1;0)</code> &nbsp; <code>=ROUND(E1/3;0)</code> &nbsp; <code>=TOTAL/30</code> (TOTAL = total biaya tabel ini; cocok di sel Biaya Satuan).</li>
+      <li>Fungsi: SUM/JUMLAH, AVERAGE/RATA2, MIN, MAX/MAKS, COUNT/HITUNG, PRODUCT, ROUND/BULATKAN, ROUNDUP, ROUNDDOWN, ABS, INT, SQRT, MOD, IF/JIKA. Pemisah argumen <code>,</code> atau <code>;</code>, desimal memakai titik.</li>
+      <li>Sel Jumlah Biaya yang dikosongkan dihitung otomatis Jml × Satuan Harga; isi rumus untuk menggantinya. Alamat sel di rumus ikut bergeser saat baris/kolom ditambah atau dihapus.</li>
+      <li>Baris Aksi di header: <b>+</b> = tambah kolom di kanan, <b>&times;</b> = hapus kolom. Lebar kolom: tarik garis kanan nama kolom pada header ke kiri/kanan.</li>
+    </ul></details>` : '';
+  $('#main').innerHTML = `<div class="bar"><h2>Page ${p.n}: ${esc(p.name)}</h2>${tools}
+      <button class="btn ghost small" data-a="download">Unduh Excel</button><button class="btn ghost small" data-a="print">Cetak</button><span id="status" class="status"></span></div>` + help +
+    (list.length ? list.map(renderTable).join('') : `<div class="empty">Belum ada tabel pada page ini.${admin?' Klik <b>+ Tambah Tabel</b>.':''}</div>`);
+}
+
+function renderAll(){
+  renderNav(); renderMain();
+  $('#role').textContent = admin ? 'Admin' : 'Tamu (hanya lihat)';
+  $('#btnOut').textContent = admin ? 'Keluar' : 'Login Admin';
+}
+
+/* ---------- SEGARKAN ISI SEL TANPA RENDER ULANG ---------- */
+function refreshTable(t){
+  const box = document.querySelector(`[data-tbl="${t.id}"]`);
+  if(!box) return;
+  box.querySelectorAll('td[data-f="cell"]').forEach(td => {
+    if(td === document.activeElement) return;
+    const ri = t.rows.findIndex(r => r.id === td.dataset.r), ci = t.cols.findIndex(c => c.id === td.dataset.c);
+    if(ri < 0 || ci < 0) return;
+    const c = t.cols[ci], raw = t.rows[ri].c[c.id], fx = isFx(raw);
+    td.textContent = disp(t, ri, ci);
+    td.classList.toggle('fx', fx);
+    td.classList.toggle('calc', c.role === 'jumlah' && hasCalc(t) && (raw === '' || raw == null));
+    if(fx) td.title = raw; else td.removeAttribute('title');
+  });
+  const tot = box.querySelector('[data-total]'); if(tot) tot.textContent = dispTotal(t);
+  const bs = box.querySelector('[data-f="bs"]'); if(bs && bs !== document.activeElement) bs.textContent = dispBs(t);
+}
+
+/* ---------- UNDUH HASIL PER PAGE (Excel) ---------- */
+function exportPage(n){
+  const p = PAGES[n-1], list = tables(n);
+  const bd = 'border:1px solid #000;padding:3px 6px;vertical-align:middle;';
+  let out = '';
+  list.forEach(t => {
+    const cols = t.cols, k = cols.length, ci = cols.findIndex(c => c.role === 'jumlah');
+    const hc = t.hc || '#e3edf3', ht = contrast(hc);
+    const th = `${bd}background:${hc};color:${ht};font-weight:bold;text-align:center;`;
+    const val = (ri, cj) => {   // angka sebagai angka, teks sebagai teks
+      const c = cols[cj], raw = t.rows[ri].c[c.id];
+      if(isFx(raw) || (c.role === 'jumlah' && hasCalc(t) && (raw === '' || raw == null))){
+        try{ const v = cellValue(t, ri, cj, new Set()); return typeof v === 'number' ? {n:v} : {s:fmtV(v)}; }
+        catch(e){ if(e instanceof FErr) return {s:e.msg}; throw e; }
+      }
+      if(isNumRole(c.role)) return (raw === '' || raw == null) ? {s:''} : {n:raw};
+      return {s:raw == null ? '' : String(raw)};
+    };
+    let h = `<table border="1" style="border-collapse:collapse;font-family:Arial;font-size:11pt"><colgroup>${cols.map(c => `<col width="${colW(c)}">`).join('')}</colgroup>`;
+    t.heads.forEach(x => { h += `<tr><td colspan="${k}" style="text-align:center;font-weight:bold;border:none">${esc(x)}</td></tr>`; });
+    h += '<tr><td colspan="' + k + '" style="border:none">&nbsp;</td></tr>';
+    let r1 = '', r2 = '', r3 = '';
+    for(let i = 0; i < k;){
+      const c = cols[i];
+      if(c.g){
+        let j = i; while(j < k && cols[j].g === c.g) j++;
+        r1 += `<td colspan="${j-i}" style="${th}">${esc(c.g)}</td>`;
+        for(let m = i; m < j; m++) r2 += `<td style="${th}">${esc(cols[m].label)}</td>`;
+        i = j;
+      } else { r1 += `<td rowspan="2" style="${th}">${esc(c.label)}</td>`; i++; }
+    }
+    cols.forEach(c => { r3 += `<td style="${bd}text-align:center;background:#f4f8fb">${esc(c.no)}</td>`; });
+    h += `<tr>${r1}</tr><tr>${r2}</tr><tr>${r3}</tr>`;
+    h += `<tr><td colspan="${k}" style="${bd}background:#e9f4ee;font-weight:bold">${esc(t.prog)}</td></tr>`;
+    h += `<tr><td colspan="${k}" style="${bd}font-weight:bold">${esc(t.keg)}</td></tr>`;
+    t.rows.forEach((r, ri) => {
+      h += '<tr>' + cols.map((c, cj) => {
+        const v = val(ri, cj);
+        if('n' in v) return `<td style="${bd}text-align:right;mso-number-format:'#,##0.##'">${v.n}</td>`;
+        return `<td style="${bd}${isNumRole(c.role) ? 'text-align:right;' : ''}mso-number-format:'\\@'">${esc(v.s)}</td>`;
+      }).join('') + '</tr>';
+    });
+    const tot = ci >= 0 ? (() => { try{ return {n:sumTotal(t)}; }catch(e){ return {s:e.msg || '#ERR'}; } })() : null;
+    const tl = (txt, span) => span > 0 ? `<td colspan="${span}" style="${th}">${esc(txt)}</td>` : '';
+    const trail = ci >= 0 ? `<td colspan="${Math.max(1,k-ci-1)}" style="${bd}"></td>`.replace(/colspan="1"/,'') : '';
+    const trailCell = (k - ci - 1) > 0 ? `<td colspan="${k-ci-1}" style="${bd}"></td>` : '';
+    if(ci >= 0){
+      h += `<tr>${tl(t.lt, ci)}<td style="${th}text-align:right;${tot && 'n' in tot ? "mso-number-format:'#,##0.##'" : ''}">${tot && 'n' in tot ? tot.n : esc(tot.s)}</td>${trailCell}</tr>`;
+      let bv = ''; try{ bv = isFx(t.bs) ? evalFormula(t, t.bs.slice(1), new Set()) : (t.bs || ''); }catch(e){ bv = e instanceof FErr ? e.msg : ''; }
+      h += `<tr>${tl(t.lb, ci)}<td style="${th}text-align:right;${typeof bv === 'number' ? "mso-number-format:'#,##0.##'" : ''}">${typeof bv === 'number' ? bv : esc(bv)}</td>${trailCell}</tr>`;
+    } else {
+      h += `<tr>${tl(t.lt, k)}</tr><tr>${tl(t.lb, k)}</tr>`;
+    }
+    h += `<tr><td colspan="${k}" style="border:none"><b>Keterangan :</b> ${esc(t.ket).replace(/\n/g,'<br>')}</td></tr></table><br><br>`;
+    out += h;
+  });
+  if(!list.length) out = '<p>Belum ada tabel pada page ini.</p>';
+  const sheet = ('Page ' + p.n + ' ' + p.name).replace(/[\\\/?*\[\]:]/g,'').slice(0,31);
+  const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>${esc(sheet)}</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body>${out}</body></html>`;
+  const blob = new Blob(['\ufeff', doc], {type:'application/vnd.ms-excel;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Biaya-Satuan_Page-${p.n}_${p.name.replace(/\s+/g,'-')}.xls`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('Mengunduh hasil Page ' + p.n + ' (' + p.name + ')');
+}
+
+/* ---------- API & SIMPAN ---------- */
+async function api(action, payload){
+  if(!API_URL) throw new Error('API_URL belum diisi');
+  const body = Object.assign({action}, payload||{});
+  try{
+    const r = await fetch(API_URL, {method:'POST', mode:'cors', credentials:'omit', redirect:'follow',
+      headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
+    return await r.json();
+  }catch(e){
+    // cadangan: aksi kecil dicoba lewat GET (lebih tahan terhadap pembatasan POST)
+    if(action === 'login' || action === 'check' || action === 'logout'){
+      const q = new URLSearchParams(Object.assign({t:Date.now()}, body)).toString();
+      const r2 = await fetch(API_URL + '?' + q, {mode:'cors', credentials:'omit', redirect:'follow'});
+      return await r2.json();
+    }
+    throw e;
+  }
+}
+async function testConn(){
+  const out = $('#loginErr'); out.style.color = 'inherit';
+  if(!API_URL){ out.textContent = 'API_URL di index.html masih kosong.'; return; }
+  let g = 'GAGAL', p = 'GAGAL';
+  try{ const r = await (await fetch(API_URL + '?action=ping&t=' + Date.now(), {credentials:'omit'})).json(); g = r.ok ? 'OK' : 'respon aneh'; }catch(e){ g = 'GAGAL (' + e.message + ')'; }
+  try{ const r = await (await fetch(API_URL, {method:'POST', credentials:'omit', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'ping'})})).json(); p = r.ok ? 'OK' : 'respon aneh'; }catch(e){ p = 'GAGAL (' + e.message + ')'; }
+  out.textContent = 'GET: ' + g + ' | POST: ' + p + (g.startsWith('GAGAL') ? ' — URL /exec belum bisa diakses publik (cek Deploy: Who has access = Anyone, lalu New version).' : '');
+}
+function setStatus(msg, bad){ const s=$('#status'); if(s){ s.textContent=msg; s.className='status'+(bad?' bad':''); } }
+function markDirty(n){
+  dirty.add(n); setStatus('Menunggu simpan…');
+  clearTimeout(saveTimer); saveTimer = setTimeout(flush, 700);
+}
+async function flush(){
+  if(!admin) return;
+  if(saving){ saveTimer = setTimeout(flush, 500); return; }
+  saving = true; setStatus('Menyimpan…');
+  while(dirty.size){
+    const n = [...dirty][0]; dirty.delete(n);
+    try{
+      const r = await api('save', {token, page:n, tables:state.pages[n]});
+      if(!r.ok){
+        if(r.error === 'AUTH'){ saving=false; dirty.clear(); toast('Sesi berakhir, silakan login ulang.'); logout(true); return; }
+        throw new Error(r.error || 'Gagal');
+      }
+    }catch(e){
+      dirty.add(n); saving = false; setStatus('Gagal menyimpan: ' + e.message, true); return;
+    }
+  }
+  saving = false; setStatus('Tersimpan ✓');
+}
+
+async function loadData(){
+  state.pages = {};
+  const banner = $('#banner');
+  if(!API_URL){
+    banner.hidden = false;
+    banner.textContent = 'API_URL belum diisi di index.html — data hanya tampil sebagai contoh dan tidak bisa disimpan.';
+    return;
+  }
+  banner.hidden = true;
+  try{
+    const r = await (await fetch(API_URL + '?action=load&t=' + Date.now())).json();
+    if(r.ok && r.pages) state.pages = r.pages;
+    else throw new Error(r.error || 'Respon tidak valid');
+  }catch(e){
+    banner.hidden = false;
+    banner.textContent = 'Gagal memuat data dari server (' + e.message + '). Menampilkan tabel kosong bawaan.';
+  }
+}
+
+/* ---------- LOGIN / LOGOUT ---------- */
+function showApp(){ $('#login').hidden = true; $('#app').hidden = false; renderAll(); }
+async function enter(asAdmin){
+  admin = asAdmin;
+  $('#main').innerHTML = '<div class="empty">Memuat data…</div>';
+  $('#login').hidden = true; $('#app').hidden = false; renderNav();
+  await loadData();
+  renderAll();
+}
+async function doLogin(){
+  const u = $('#u').value.trim(), p = $('#p').value, err = $('#loginErr');
+  err.textContent = '';
+  if(!u || !p){ err.textContent = 'Isi username dan password.'; return; }
+  if(!API_URL){ err.textContent = 'API_URL belum diisi di index.html.'; return; }
+  const b = $('#btnLogin'); b.disabled = true; b.textContent = 'Memeriksa…';
+  try{
+    const r = await api('login', {username:u, password:p});
+    if(!r.ok){ err.textContent = r.error || 'Login gagal.'; return; }
+    token = r.token; try{ sessionStorage.setItem('bs_token', token); }catch(e){}
+    $('#p').value = '';
+    await enter(true);
+  }catch(e){ err.textContent = 'Tidak dapat terhubung ke server: ' + e.message; }
+  finally{ b.disabled = false; b.textContent = 'Login Admin'; }
+}
+function logout(toLogin){
+  if(admin && token && API_URL){ api('logout',{token}).catch(()=>{}); }
+  admin = false; token = ''; try{ sessionStorage.removeItem('bs_token'); }catch(e){}
+  if(toLogin){ $('#app').hidden = true; $('#login').hidden = false; $('#loginErr').textContent=''; }
+}
+
+$('#btnLogin').onclick = doLogin;
+$('#btnGuest').onclick = () => enter(false);
+$('#btnTest').onclick = testConn;
+$('#p').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
+$('#btnOut').onclick = () => {
+  if(admin){ if(dirty.size) flush(); logout(true); }
+  else { $('#app').hidden = true; $('#login').hidden = false; }
+};
+
+/* ---------- NAVIGASI & AKSI ---------- */
+$('#nav').addEventListener('click', e => {
+  const b = e.target.closest('[data-page]'); if(!b) return;
+  cur = +b.dataset.page; renderNav(); renderMain();
+});
+
+$('#main').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if(!b) return;
+  const a = b.dataset.a, d = b.dataset;
+  if(a === 'print'){ window.print(); return; }
+  if(a === 'download'){ exportPage(cur); return; }
+  if(!admin) return;
+  const list = tables(cur);
+  if(a === 'saveNow'){ markDirty(cur); clearTimeout(saveTimer); flush(); return; }
+  if(a === 'addTable'){ list.push(defaultTable(cur)); }
+  else {
+    const t = findTable(d.t); if(!t) return;
+    if(a === 'delTable'){
+      if(!confirm('Hapus tabel ini beserta seluruh isinya?')) return;
+      list.splice(list.indexOf(t),1);
+    }
+    else if(a === 'resetColor'){ delete t.hc; }
+    else if(a === 'addRow'){
+      const i = t.rows.findIndex(r => r.id === d.r);
+      shiftAll(t, 'row', i + 2, 1);
+      t.rows.splice(i+1, 0, {id:nid('r'), c:{}});
+    }
+    else if(a === 'delRow'){
+      if(t.rows.length <= 1){ toast('Minimal harus ada satu baris.'); return; }
+      if(!confirm('Hapus baris ini?')) return;
+      const i = t.rows.findIndex(r => r.id === d.r);
+      t.rows.splice(i,1);
+      shiftAll(t, 'row', i + 1, -1);
+    }
+    else if(a === 'addCol'){
+      const i = t.cols.findIndex(c => c.id === d.c), L = t.cols[i], R = t.cols[i+1];
+      const g = (L.g && R && R.g === L.g) ? L.g : '';   // tetap dalam grup jika disisipkan di tengah grup
+      shiftAll(t, 'col', i + 2, 1);
+      t.cols.splice(i+1, 0, {id:nid('c'), label:'Kolom Baru', role:'text', g, no:'', w:140});
+    }
+    else if(a === 'delCol'){
+      if(t.cols.length <= 1){ toast('Minimal harus ada satu kolom.'); return; }
+      const c = t.cols.find(c => c.id === d.c);
+      if(!confirm(`Hapus kolom "${c.label}" beserta isinya?`)) return;
+      const i = t.cols.indexOf(c);
+      t.cols.splice(i,1);
+      t.rows.forEach(r => delete r.c[c.id]);
+      shiftAll(t, 'col', i + 1, -1);
+    }
+  }
+  markDirty(cur); renderMain();
+});
+
+/* ---------- EDIT TEKS ---------- */
+const main = $('#main');
+main.addEventListener('focusin', e => {
+  const el = e.target;
+  if(!admin || !el.dataset) return;
+  const t = findTable(el.dataset.t); if(!t) return;
+  if(el.dataset.f === 'bs'){ el.textContent = t.bs || ''; return; }
+  if(el.dataset.f !== 'cell') return;
+  const r = t.rows.find(r => r.id === el.dataset.r), v = r && r.c[el.dataset.c];
+  // tampilkan isi mentah (rumus / angka apa adanya) saat diedit
+  el.textContent = (v === '' || v == null) ? '' : (typeof v === 'number' ? String(v).replace('.',',') : String(v));
+});
+main.addEventListener('focusout', e => {
+  const el = e.target;
+  if(!admin || !el.dataset || !el.dataset.f) return;
+  const t = findTable(el.dataset.t); if(!t) return;
+  const d = el.dataset, txt = el.innerText.replace(/\u00a0/g,' ').replace(/\n+$/,'').trim();
+  const before = JSON.stringify(t);
+  switch(d.f){
+    case 'head': t.heads[+d.i] = txt; break;
+    case 'prog': case 'keg': case 'lt': case 'lb': case 'ket': t[d.f] = txt; break;
+    case 'bs': t.bs = txt; el.textContent = dispBs(t); break;
+    case 'lbl': { const c = t.cols.find(c => c.id === d.c); if(c) c.label = txt; break; }
+    case 'no':  { const c = t.cols.find(c => c.id === d.c); if(c) c.no = txt; break; }
+    case 'grp': {
+      const i = t.cols.findIndex(c => c.id === d.c), g = t.cols[i].g;
+      for(let k = i; k < t.cols.length && t.cols[k].g === g; k++) t.cols[k].g = txt;
+      if(!txt) renderMain();
+      break;
+    }
+    case 'cell': {
+      const r = t.rows.find(r => r.id === d.r), num = d.num === '1';
+      if(r) r.c[d.c] = txt.charAt(0) === '=' ? txt : (num ? parseNum(txt) : txt);
+      const ri = t.rows.indexOf(r), ci = t.cols.findIndex(c => c.id === d.c);
+      if(ri > -1 && ci > -1) el.textContent = disp(t, ri, ci);
+      break;
+    }
+  }
+  refreshTable(t);
+  if(JSON.stringify(t) !== before) markDirty(cur);
+});
+/* warna header */
+main.addEventListener('input', e => {
+  const el = e.target; if(!admin || !el.matches || !el.matches('[data-color]')) return;
+  const t = findTable(el.dataset.t); if(!t) return;
+  t.hc = el.value;
+  const box = document.querySelector(`[data-tbl="${t.id}"]`);
+  box.style.setProperty('--hc', t.hc); box.style.setProperty('--hct', contrast(t.hc));
+});
+main.addEventListener('change', e => {
+  const el = e.target; if(admin && el.matches && el.matches('[data-color]')) markDirty(cur);
+});
+/* ubah lebar kolom: tarik (click and drag) */
+let drag = null;
+main.addEventListener('pointerdown', e => {
+  const h = e.target.closest && e.target.closest('[data-rz]'); if(!admin || !h) return;
+  const t = findTable(h.dataset.t), c = t && t.cols.find(c => c.id === h.dataset.rz); if(!c) return;
+  e.preventDefault();
+  drag = {t, c, x:e.clientX, w:colW(c), h};
+  h.classList.add('on'); try{ h.setPointerCapture(e.pointerId); }catch(_){}
+});
+window.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const w = Math.max(40, Math.min(900, Math.round(drag.w + e.clientX - drag.x)));
+  drag.c.w = w;
+  const box = document.querySelector(`[data-tbl="${drag.t.id}"]`);
+  const col = box.querySelector(`col[data-cg="${drag.c.id}"]`); if(col) col.style.width = w + 'px';
+  box.querySelector('table.sheet').style.width = (drag.t.cols.reduce((s, c) => s + colW(c), 0) + CTLW) + 'px';
+});
+window.addEventListener('pointerup', () => {
+  if(!drag) return;
+  drag.h.classList.remove('on'); drag = null; markDirty(cur);
+});
+main.addEventListener('keydown', e => {
+  const el = e.target;
+  if(e.key === 'Enter' && el.isContentEditable && el.dataset.f !== 'ket'){ e.preventDefault(); el.blur(); }
+});
+main.addEventListener('paste', e => {
+  if(!e.target.isContentEditable) return;
+  e.preventDefault();
+  const txt = (e.clipboardData || window.clipboardData).getData('text/plain');
+  document.execCommand('insertText', false, txt);
+});
+
+/* ---------- MULAI ---------- */
+(function init(){
+  renderNav();
+  let saved = '';
+  try{ saved = sessionStorage.getItem('bs_token') || ''; }catch(e){}
+  if(saved && API_URL){                                   // lanjutkan sesi admin setelah refresh
+    api('check', {token:saved}).then(r => {
+      if(r.ok){ token = saved; enter(true); }
+      else { try{ sessionStorage.removeItem('bs_token'); }catch(e){} }
+    }).catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
